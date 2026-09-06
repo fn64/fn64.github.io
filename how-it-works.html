@@ -7,12 +7,12 @@
     <meta name="theme-color" content="#070a0f" media="(prefers-color-scheme: dark)">
     <meta
       name="description"
-      content="Two ways into fn64: link N64Recomp-generated C against the Rust ABI, or recompile a local ROM into typed Rust runners. What each stage produces and what you can check."
+      content="Two ways to use fn64: link N64Recomp's generated C against the Rust ABI, or let fn64 recompile the ROM into Rust. What each stage produces and what you can check."
     >
     <meta property="og:title" content="How fn64 works — two ways in">
     <meta
       property="og:description"
-      content="A port needs native code for the game's functions and a runtime for everything those functions call. Here is what each stage produces."
+      content="A recompiled N64 game needs a runtime for everything it calls. This page walks through what fn64 does at each stage."
     >
     <meta property="og:type" content="website">
     <meta property="og:url" content="https://fn64.github.io/how-it-works.html">
@@ -69,9 +69,9 @@
   <!-- ============ HERO ============ -->
   <section class="hero">
     <div class="wrap">
-      <span class="eyebrow">How it works — two ways in</span>
+      <span class="eyebrow">How it works</span>
       <h1>Two ways <span class="grad">in.</span></h1>
-      <p class="lede">A native port needs two things your game does not ship with: native code for its functions, and a runtime for everything those functions call into. fn64 supplies both. Which route you take in depends on what you already have in hand.</p>
+      <p class="lede">To run natively, a game needs two things it does not ship with: native code for its own functions, and a runtime for everything those functions call. fn64 provides both. Which route you take depends on what you already have.</p>
       <div class="cta">
         <a class="btn primary" href="#routes">Pick a route →</a>
         <a class="btn ghost" href="#stages">See the stages</a>
@@ -87,7 +87,7 @@
       <div class="section-hd">
         <span class="eyebrow">Routes</span>
         <h2>Pick a route</h2>
-        <p>Both routes read your locally supplied ROM and converge on the same Rust runtime underneath. The difference is where the game’s functions come from.</p>
+        <p>Both routes read the ROM from your disk and end up on the same Rust runtime. They differ in where the game's functions come from.</p>
       </div>
 
       <div class="routes">
@@ -116,12 +116,12 @@
             <span class="route-lane mono">Rust lane — fn64-discover</span>
           </div>
           <h3>You do not have a finished decomp</h3>
-          <p>fn64’s Rust lane recompiles the locally supplied ROM into typed runners. <code>fn64-discover</code> recovers supporting function and section metadata without treating incomplete evidence as certainty.</p>
+          <p>fn64 recompiles the ROM into typed Rust runners. <code>fn64-discover</code> recovers the function and section metadata the recompiler needs, and marks anything it could not prove as unresolved.</p>
           <dl class="route-facts">
             <dt>Starting point</dt>
             <dd>You can start before the decomp is finished, and see exactly what is still unproven.</dd>
             <dt>Unresolved sites</dt>
-            <dd>Stay visible as named blockers rather than guessed boundaries.</dd>
+            <dd>Listed by name, so you can see what is blocking.</dd>
             <dt>Linking</dt>
             <dd>Generated runners link directly to the Rust execution runtime.</dd>
             <dt>Crates</dt>
@@ -140,7 +140,7 @@
       <div class="section-hd">
         <span class="eyebrow">Stages</span>
         <h2>What each stage produces</h2>
-        <p>Five stages, separate crates. Each writes something you can look at, so you can swap or re-run any one without rebuilding the others. Hue encodes stage — the same colour follows each stage everywhere on this page and the home page.</p>
+        <p>Five stages, each its own crate. Every stage writes its output to disk, so you can swap or re-run one without rebuilding the rest. Each stage has a colour, and that colour follows it everywhere on this page and the home page.</p>
       </div>
 
       <figure class="diagram">
@@ -204,15 +204,15 @@
             </g>
           </svg>
         </div>
-        <figcaption>// each stage emits an inspectable artifact; stages are independently re-runnable</figcaption>
+        <figcaption>// each stage writes an inspectable artifact and can be re-run on its own</figcaption>
       </figure>
 
       <div class="stages">
-        <div class="stage-card"><span class="marker"><span class="sq"></span>01 Discover</span><p>Analyze a local ROM, retain proven facts, name unresolved ownership. <b>Out:</b> content-free metadata.</p></div>
-        <div class="stage-card"><span class="marker"><span class="sq"></span>02 Recompile</span><p>Turn MIPS functions into typed Rust runners, one per MIPS function. <b>Out:</b> native code.</p></div>
-        <div class="stage-card"><span class="marker"><span class="sq"></span>03 Execute</span><p>Link recompiled code to fn64’s Rust implementation of the N64 platform runtime it expects. <b>Out:</b> a frame and audio census.</p></div>
-        <div class="stage-card"><span class="marker"><span class="sq"></span>04 Present</span><p>Draw graphics and mix audio through explicit, swappable backend seams. <b>Out:</b> a rendered frame.</p></div>
-        <div class="stage-card"><span class="marker"><span class="sq"></span>05 Prove</span><p>Grade ABI shape, code generation and deterministic behaviour against executable checks. <b>Out:</b> graded evidence.</p></div>
+        <div class="stage-card"><span class="marker"><span class="sq"></span>01 Discover</span><p>Read a ROM, keep what can be proved, name what is still unresolved. <b>Out:</b> metadata, with no game content in it.</p></div>
+        <div class="stage-card"><span class="marker"><span class="sq"></span>02 Recompile</span><p>Turn each MIPS function into a typed Rust runner. <b>Out:</b> native code.</p></div>
+        <div class="stage-card"><span class="marker"><span class="sq"></span>03 Execute</span><p>Link the recompiled code against fn64’s runtime. <b>Out:</b> a frame and audio census.</p></div>
+        <div class="stage-card"><span class="marker"><span class="sq"></span>04 Present</span><p>Draw graphics and mix audio through swappable backends. <b>Out:</b> a rendered frame.</p></div>
+        <div class="stage-card"><span class="marker"><span class="sq"></span>05 Prove</span><p>Check ABI shape, generated code and determinism against runnable tests. <b>Out:</b> test results.</p></div>
       </div>
     </div>
   </section>
@@ -225,7 +225,7 @@
       <div class="section-hd">
         <span class="eyebrow">Checks</span>
         <h2>What you can check yourself</h2>
-        <p>Five things in the repo you can run or read if you want to disagree with us. A deterministic fix needs one fresh regression run plus the suite it sits in; a concurrency or timing fix falls back to repeated runs — twenty by default — only when nothing stronger closes the interleaving. A green run proves only the gate it exercised.</p>
+        <p>Five things in the repo you can run or read yourself. A fix for a deterministic bug needs one fresh regression run plus the suite it belongs to. A fix for a concurrency or timing bug falls back to repeated runs, twenty by default, and only when nothing stronger closes the interleaving. A green run tells you about the gate it exercised and nothing else.</p>
       </div>
 
       <dl class="checks">
@@ -234,11 +234,11 @@
         <dt class="mono">Instruction oracles</dt>
         <dd>Generated callable bodies diffed against N64Recomp output.</dd>
         <dt class="mono">scripts/lane-parity.sh</dt>
-        <dd>Compares the C lane against the Rust lane, and currently refuses to treat the legacy C output as the arbiter of correctness, because it has not earned that mechanically.</dd>
+        <dd>Compares the C lane against the Rust lane. It currently refuses to treat the legacy C output as the source of truth, because nothing has established that mechanically.</dd>
         <dt class="mono">docs/PARITY-METHOD.md</dt>
-        <dd>The blind spot in each of those checks, written down. A differential you cannot run is not evidence.</dd>
+        <dd>Writes down the blind spot in each of those checks. A differential that cannot be run is not counted as evidence.</dd>
         <dt class="mono"><a href="https://github.com/fn64/fn64/blob/main/docs/ROADMAP.md">docs/ROADMAP.md</a></dt>
-        <dd>Every known gap, named. Unimplemented behavior traps instead of returning zero.</dd>
+        <dd>Every known gap, by name. Unimplemented behavior traps instead of returning zero.</dd>
       </dl>
     </div>
   </section>
@@ -250,8 +250,8 @@
     <div class="wrap">
       <div class="section-hd">
         <span class="eyebrow">Rendering</span>
-        <h2>Present is a swappable seam</h2>
-        <p>Graphics go through a backend-neutral seam, so the thing that draws is swappable and the thing that decides what to draw is not.</p>
+        <h2>Rendering goes through one boundary</h2>
+        <p>Graphics pass through a backend-neutral layer. The layer decides what gets drawn and the backend behind it only draws. That is what makes the backend swappable.</p>
       </div>
 
       <figure class="diagram">
@@ -312,12 +312,12 @@
             </g>
           </svg>
         </div>
-        <figcaption>// the seam decides what to draw; the backend only draws it. reference is the oracle, RT64 is the faithful lane.</figcaption>
+        <figcaption>// the seam decides what to draw and the backend draws it. reference is the oracle; RT64 is the fast, hardware-faithful backend.</figcaption>
       </figure>
 
       <dl class="checks">
         <dt class="mono">fn64-render</dt>
-        <dd>The seam itself: ordered microcode admission and completion inspection, with no backend assumptions.</dd>
+        <dd>The boundary itself. It orders microcode admission and inspects completion, and knows nothing about any particular backend.</dd>
         <dt class="mono">fn64-render-reference</dt>
         <dd>A deterministic pure-Rust backend with a software rasteriser. Slow, but it needs no GPU and produces the same frame every time.</dd>
         <dt class="mono">fn64-render-rt64</dt>
@@ -325,11 +325,11 @@
         <dt class="mono">fn64-render-wgpu</dt>
         <dd>A pure-Rust wgpu backend, today only the bounded M3.1 headless submission/readback lifecycle fixture: one synthetic 2x2 fill/FullSync packet, not connected to ABI, runtime, shell, VI or general RDP decoding, and no parity or performance claim rests on it yet.</dd>
         <dt class="mono">fn64-render-conformance</dt>
-        <dd>Rust-decoded replay fixtures and the fail-closed RT64/Rust parity denominator that the backends are graded against.</dd>
+        <dd>Replay fixtures decoded in Rust, plus the RT64-versus-Rust parity check the backends are scored against. It fails closed.</dd>
       </dl>
 
       <div class="note-panel">
-        <p>The reference backend exists so there is something to compare against. It needs no GPU, no driver and no C++ dependency, so <code>cargo test</code> stays GPU-free and every run produces the same frame. A cross-backend pixel differential exists and works, but it is narrow and runs by hand rather than in CI, because RT64 needs Vulkan, D3D12 or Metal and the test machines do not have one. Widening it is open work, not a finished gate.</p>
+        <p>The reference backend exists so there is something to compare against. It needs no GPU, no driver and no C++, so <code>cargo test</code> runs without a GPU and produces the same frame every time. There is a cross-backend pixel differential and it works, but it is narrow and runs by hand, because RT64 needs Vulkan, D3D12 or Metal and the CI machines do not have one. Widening it is on the roadmap.</p>
       </div>
     </div>
   </section>
@@ -344,7 +344,7 @@
         <h2>Your content stays local</h2>
       </div>
       <div class="note-panel">
-        <p>Both routes keep game content and title-specific work in your project. This repository holds tooling and runtime code: no game assets, no ROM bytes, no recompiled game output. You supply the ROM, it is read locally, and everything derived from it stays on your disk and out of git.</p>
+        <p>Both routes keep game content and title-specific work in your project. This repository holds tooling and runtime code only: no game assets, no ROM bytes, no recompiled game output. You supply the ROM, it is read locally, and everything derived from it stays on your disk and out of git.</p>
         <p>The discovery tool only emits metadata, never game assets, so its output is safe to paste into an issue or commit to a public repo.</p>
       </div>
     </div>
@@ -357,13 +357,13 @@
     <div class="wrap">
       <div class="section-hd">
         <span class="eyebrow">Licence</span>
-        <h2>Permissive, and enforced by the build</h2>
-        <p>fn64’s own code is MIT OR Apache-2.0. Ship it, fork it, embed it in a commercial product, relicense your own work on top of it.</p>
+        <h2>MIT OR Apache-2.0, checked at build time</h2>
+        <p>fn64’s own code is MIT OR Apache-2.0. You can ship it, fork it, embed it in a commercial product, and license your own work on top of it however you like.</p>
       </div>
       <div class="note-panel">
         <p>The dependency tree is permissive throughout, with no copyleft, but it is not MIT-only: <code>winit</code> and <code>cpal</code> are Apache-2.0, so a build that wants a window and audio takes Apache terms. The debug overlay also embeds egui’s default fonts, which carry OFL-1.1 and the Ubuntu Font Licence. Neither is onerous, and both want attribution in anything you distribute.</p>
-        <p>The runtime is written clean-room — meaning from our own debugging notes, public documentation and MIT source only. GPL implementation code is not read, not referenced, not laundered.</p>
-        <p>That is enforced by the build rather than promised. N64Recomp’s generated C emits <code>#include "librecomp/sections.h"</code> unconditionally, because it was written for a GPL-3.0 runtime. fn64 ships its own header at that path and puts its include directory first, so the compiler resolves to the clean-room version even if the original is installed. Your generated code links against the Rust runtime unchanged, and the GPL implementation is never compiled in.</p>
+        <p>The runtime is clean-room in the usual sense: it was written from our own debugging notes, public documentation and MIT-licensed source, and nobody working on it read GPL implementation code.</p>
+        <p>The build checks this. N64Recomp’s generated C includes <code>librecomp/sections.h</code> unconditionally, because it was written for a GPL-3.0 runtime. fn64 ships its own header at that path and puts its include directory first, so the compiler picks up fn64’s version even when the original is installed. Your generated code links against the Rust runtime unchanged, and the GPL implementation is never compiled in.</p>
         <p>RT64 is MIT and stays behind an FFI boundary in its own crate, so a port that does not want the C++ dependency can take the reference backend and never link it.</p>
       </div>
     </div>

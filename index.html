@@ -7,19 +7,19 @@
     <meta name="theme-color" content="#070a0f" media="(prefers-color-scheme: dark)">
     <meta
       name="description"
-      content="fn64 is the Rust stack that turns a Nintendo 64 game into a native app — recompiler, runtime, renderer and evidence, MIT OR Apache-2.0. No emulator, no original ROM shipped."
+      content="fn64 is a Rust implementation of the system layer an N64 game expects underneath it, plus a recompiler, renderers and a test suite. Statically recompiled games link against it and run as native apps. MIT OR Apache-2.0. Your ROM is read locally and never shipped."
     >
     <meta property="og:title" content="fn64 — the N64 platform runtime, in Rust">
     <meta
       property="og:description"
-      content="A Rust stack that turns an N64 game into a native app: the N64 platform runtime, recompiler, renderer and evidence. MIT OR Apache-2.0."
+      content="The N64 system layer, rewritten in Rust, for games that have been statically recompiled to native code. MIT OR Apache-2.0."
     >
     <meta property="og:image" content="https://fn64.github.io/og-card.png">
     <meta property="og:image:width" content="1200">
     <meta property="og:image:height" content="630">
     <meta name="twitter:card" content="summary_large_image">
     <meta name="twitter:title" content="fn64 — the N64 platform runtime, in Rust">
-    <meta name="twitter:description" content="A Rust stack that turns an N64 game into a native app.">
+    <meta name="twitter:description" content="The N64 system layer, rewritten in Rust, for statically recompiled games.">
     <meta name="twitter:image" content="https://fn64.github.io/og-card.png">
     <meta property="og:type" content="website">
     <meta property="og:url" content="https://fn64.github.io/">
@@ -73,7 +73,7 @@
       <div>
         <span class="eyebrow">The N64 platform runtime, in Rust</span>
         <h1>Run your recompiled ROM as a <span class="grad">native app.</span></h1>
-        <p class="lede">fn64 is the Rust stack that turns a Nintendo&nbsp;64 game into a native app — the N64 platform runtime, recompiler, renderer and evidence, in one <b>MIT/Apache</b> stack. No emulator, no original ROM shipped.</p>
+        <p class="lede">fn64 is a Rust implementation of the system software an N64 game expects to find underneath it. Recompile the game to native code, link it against fn64, and it runs as an ordinary app on your machine. MIT OR Apache-2.0. There is no emulator in the loop and your ROM stays on your disk.</p>
 
         <div class="chips">
           <span class="chip pa"><span class="led"></span>Pre-alpha</span>
@@ -181,22 +181,22 @@
     <div class="wrap">
       <div class="section-hd">
         <span class="eyebrow">What it is</span>
-        <h2>The runtime recompiled code calls into.</h2>
-        <p>The game's functions become <strong>native code compiled into your binary</strong>, translated once, ahead of time — no interpreter left in the loop. What that code still needs is everything the game used to call into on real hardware: the scheduler, message queues, timers, DMA, save, input and audio. That's fn64.</p>
+        <h2>What fn64 is</h2>
+        <p>A statically recompiled game is real native code. Its functions were translated from MIPS once, ahead of time, and compiled into your binary. On the console, though, those functions called into libultra for nearly everything: the thread scheduler, message queues, timers, DMA to and from the cartridge, controller input, saves, audio. fn64 is a Rust implementation of that layer, so the recompiled code has something to call.</p>
       </div>
 
       <div class="emu">
         <div class="emu-body">
-          <p>An emulator reads the game's MIPS instructions and interprets or JITs them every frame, for as long as it runs. fn64 doesn't do that — <strong>it doesn't read your ROM's instructions at runtime; it answers the calls the recompiled code makes.</strong></p>
+          <p>This is a different thing from an emulator. An emulator reads the game's MIPS instructions and interprets or JIT-compiles them while the game runs. fn64 never looks at the instructions. By the time it is involved they are already native code, and its job is to answer their calls.</p>
         </div>
         <div class="supply">
           <div class="row you">
             <div class="lab">You supply</div>
-            <div class="txt">A <b>ROM you own</b> + N64Recomp output, or nothing.</div>
+            <div class="txt">A ROM you own. N64Recomp output if you have it; if not, fn64 recompiles the ROM itself.</div>
           </div>
           <div class="row fn">
             <div class="lab">fn64 supplies</div>
-            <div class="txt">The <b>runtime</b> those functions call into, the <b>render seam</b>, and the <b>checks that grade it</b>.</div>
+            <div class="txt">The runtime those calls land in, the renderers, and the tests that check the result.</div>
           </div>
         </div>
       </div>
@@ -210,8 +210,8 @@
     <div class="wrap">
       <div class="section-hd">
         <span class="eyebrow">Crates</span>
-        <h2>One workspace, seventeen crates, one runtime underneath.</h2>
-        <p>Take only what you need — every crate publishes on its own. Want just the ABI surface? Take <code>fn64-abi</code> and nothing else. Each stage below writes an artifact you can inspect on disk, so you can re-run any one alone and leave the rest untouched. Your ROM enters on the left and leaves as a native app, one stage at a time.</p>
+        <h2>Seventeen crates in one workspace</h2>
+        <p>Every crate publishes on its own, so you can take just the part you need. If you only want the ABI surface, depend on <code>fn64-abi</code> and nothing else. Each stage below writes its output to disk, so you can re-run one stage without touching the others. Reading left to right: your ROM goes in and a native app comes out.</p>
       </div>
 
       <div class="pipe" role="group" aria-label="fn64 crate pipeline: ROM in on the left through the stages to a native app on the right">
@@ -230,9 +230,9 @@
                 <span class="chip-name">fn64-discover</span>
                 <span class="chip-role">boundaries from ROM</span>
                 <ul class="chip-points">
-                  <li>mechanical, zero-LLM ROM recovery</li>
-                  <li>never emits a guessed symbol file</li>
-                  <li>proven facts, rejected candidates, open frontier</li>
+                  <li>mechanical analysis of the ROM bytes, no language model involved</li>
+                  <li>refuses to write a symbol it cannot back with evidence</li>
+                  <li>reports what it proved, what it rejected, and what is still open</li>
                 </ul>
               </li>
             </ul>
@@ -246,17 +246,17 @@
                 <span class="chip-role">typed runners, linked execution</span>
                 <ul class="chip-points">
                   <li>one typed Rust runner per recompiled function</li>
-                  <li>links straight to fn64-runtime — no interpreter</li>
+                  <li>links directly against fn64-runtime</li>
                   <li>emitted by fn64-cpu-runtime-codegen at build time</li>
                 </ul>
               </li>
               <li><span class="chip-name">fn64-cpu-runtime-codegen</span><span class="chip-role">whole-ROM Rust emitter</span></li>
-              <li><span class="chip-name">fn64-recomp</span><span class="chip-role">N64Recomp adapter, comparison lane</span></li>
+              <li><span class="chip-name">fn64-recomp</span><span class="chip-role">N64Recomp adapter, kept for comparison</span></li>
             </ul>
           </li>
           <li class="stage" style="--tone:var(--s-execute)">
             <span class="stage-k">Execute</span>
-            <span class="stage-role">the runtime core every crate funnels into</span>
+            <span class="stage-role">the core the other crates link against</span>
             <ul class="chips">
               <li class="featured hub">
                 <span class="chip-name">fn64-runtime</span>
@@ -264,7 +264,7 @@
                 <ul class="chip-points">
                   <li>scheduler, message queues, timers</li>
                   <li>DMA, rdram model, PI/SI/VI/AI plumbing</li>
-                  <li>the independently-testable core</li>
+                  <li>tests on its own, with no game attached</li>
                 </ul>
               </li>
               <li class="featured">
@@ -272,8 +272,8 @@
                 <span class="chip-role">extern “C” surface</span>
                 <ul class="chip-points">
                   <li>what recompiled game code links against</li>
-                  <li>a thin marshalling adapter, never new policy</li>
-                  <li>signatures verified against real generated C</li>
+                  <li>marshals arguments and hands off; no logic of its own</li>
+                  <li>signatures checked against real N64Recomp output</li>
                 </ul>
               </li>
               <li><span class="chip-name">fn64-audio</span><span class="chip-role">RSP audio</span></li>
@@ -286,34 +286,34 @@
             <ul class="chips">
               <li class="featured">
                 <span class="chip-name">fn64-render</span>
-                <span class="chip-role">backend-neutral seam</span>
+                <span class="chip-role">the boundary between game and renderer</span>
                 <ul class="chip-points">
-                  <li>the one boundary gfx work passes through</li>
+                  <li>every graphics task passes through here</li>
                   <li>no backend implementation lives here</li>
-                  <li>content-addressed microcode admission</li>
+                  <li>identifies microcode by content hash</li>
                 </ul>
               </li>
               <li><span class="chip-name">fn64-render-ir</span><span class="chip-role">render IR, standalone</span></li>
               <li><span class="chip-name">fn64-render-reference</span><span class="chip-role">software rasteriser</span></li>
               <li><span class="chip-name">fn64-render-rt64</span><span class="chip-role">RT64 backend bridge</span></li>
               <li><span class="chip-name">fn64-render-wgpu</span><span class="chip-role">wgpu backend, early fixture</span></li>
-              <li><span class="chip-name">fn64-render-conformance</span><span class="chip-role">replay fixtures, parity denominator</span></li>
+              <li><span class="chip-name">fn64-render-conformance</span><span class="chip-role">replay fixtures for comparing backends</span></li>
             </ul>
           </li>
           <li class="stage" style="--tone:var(--s-prove)">
             <span class="stage-k">Prove</span>
-            <span class="stage-role">grade the output against evidence</span>
+            <span class="stage-role">check the output</span>
             <ul class="chips">
               <li class="featured">
                 <span class="chip-name">fn64-certification</span>
-                <span class="chip-role">certification gates, not a release authority</span>
+                <span class="chip-role">behavioral gates for backends</span>
                 <ul class="chip-points">
-                  <li>executable behavioral gates for backends</li>
-                  <li>a consumer of renderer APIs, never an authority</li>
-                  <li>versioned, identity-bound evidence</li>
+                  <li>runnable checks a backend has to pass</li>
+                  <li>uses the public renderer API, same as any caller</li>
+                  <li>results are versioned and tied to the exact build</li>
                 </ul>
               </li>
-              <li><span class="chip-name">fn64-diff</span><span class="chip-role">first-divergence, pure</span></li>
+              <li><span class="chip-name">fn64-diff</span><span class="chip-role">finds the first register that disagrees</span></li>
             </ul>
           </li>
         </ol>
@@ -325,7 +325,7 @@
           <ul class="chips">
             <li class="featured">
               <span class="chip-name">fn64-shell</span>
-              <span class="chip-role">the windowed host</span>
+              <span class="chip-role">window, input, audio out</span>
               <ul class="chip-points">
                 <li>presents the live VI framebuffer to a window</li>
                 <li>keyboard and hot-plugged gamepad input</li>
@@ -345,8 +345,8 @@
     <div class="wrap">
       <div class="section-hd">
         <span class="eyebrow">Where fn64 sits</span>
-        <h2>One ROM, two ways in, one runtime underneath.</h2>
-        <p>Both routes read your locally supplied ROM; what you already have decides the route. Everything below the upstream band is this repo, MIT OR Apache-2.0 — every crate, including RSP audio (<code>fn64-audio</code>), with no GPL anywhere in the tree.</p>
+        <h2>Two routes to the same runtime</h2>
+        <p>Both routes start from a ROM on your disk. Which one you take depends on what you already have. Everything below the upstream band is this repo, licensed MIT OR Apache-2.0 down to the RSP audio crate (<code>fn64-audio</code>). There is no GPL code in the tree.</p>
       </div>
 
       <figure class="diagram">
@@ -450,20 +450,20 @@
             </g>
           </svg>
         </div>
-        <figcaption>// everything in the bottom band is this repo. your ROM is read locally and never shipped; the GPL boundary is at the runtime, not the recompiler.</figcaption>
+        <figcaption>// everything in the bottom band is this repo. your ROM is read locally and never shipped. the GPL boundary sits at the runtime, not the recompiler.</figcaption>
       </figure>
 
       <div class="routes">
         <article class="route-card ra">
           <div class="route-hd"><span class="route-tag">Route A</span><span class="route-lane mono">C lane — N64Recomp</span></div>
           <h3>Already on N64Recomp</h3>
-          <p>A drop-in MIT OR Apache-2.0 runtime in place of ultramodern's GPL-3.0. Point your recompiled output at fn64 and go.</p>
+          <p>fn64 is a drop-in replacement for ultramodern, the GPL-3.0 runtime N64Recomp normally uses, under MIT OR Apache-2.0. Point your recompiled output at it.</p>
           <p><a href="./how-it-works.html#routes">how it works →</a></p>
         </article>
         <article class="route-card rb">
           <div class="route-hd"><span class="route-tag">Route B</span><span class="route-lane mono">Rust lane — fn64-discover</span></div>
           <h3>No decomp yet</h3>
-          <p><code>fn64-discover</code> recovers function and section boundaries straight from the ROM and names what it can't prove; <code>fn64-cpu-runtime-codegen</code> emits typed Rust runners.</p>
+          <p><code>fn64-discover</code> recovers function and section boundaries from the ROM itself and lists what it could not prove. <code>fn64-cpu-runtime-codegen</code> then emits a typed Rust runner for each function.</p>
           <p><a href="./how-it-works.html#routes">how it works →</a></p>
         </article>
       </div>
@@ -477,8 +477,8 @@
     <div class="wrap">
       <div class="section-hd">
         <span class="eyebrow">Discovery</span>
-        <h2>Graded, not blind.</h2>
-        <p><code>fn64-discover</code> reads a local ROM and recovers function and section metadata — no finished decompilation required. Here is the recall on six titles, graded against public answer keys:</p>
+        <h2>Discovery, scored against answer keys</h2>
+        <p><code>fn64-discover</code> reads a ROM and recovers function and section metadata. It does not need a finished decompilation. Below is its recall on six titles, scored against publicly available answer keys:</p>
       </div>
 
       <div class="readout">
@@ -551,7 +551,7 @@
           <span class="ok-key"><span class="zero">0</span>Wrong on every title</span>
         </div>
         <div class="note">
-          <p><b>Wrong is zero on every title.</b> A missing function costs you some work. A boundary claimed where none exists costs you a debugging session chasing a ghost — so discovery only claims what it can prove, and the wrong column stays at <span class="wrong0"><span class="zero">0</span></span>.</p>
+          <p>The wrong column is zero on every title, and that is the number we care about most. A function discovery misses costs you some manual work. A boundary it invents costs you a debugging session chasing something that is not there. So the tool only claims what it can prove, and wrong stays at <span class="wrong0"><span class="zero">0</span></span>.</p>
         </div>
       </div>
     </div>
@@ -564,39 +564,39 @@
     <div class="wrap">
       <div class="ai-shell">
         <span class="eyebrow">Rigor</span>
-        <h2 class="ai-h2">Rigorous by design.</h2>
+        <h2 class="ai-h2">How the code is checked</h2>
         <p class="ai-lede">
-          Strong types, a behavioral test suite, a validation bar, named gates. Built from first-hand debugging, public docs and MIT source — <b>never GPL code</b>. Much of the volume is written by AI agents in orchestrated waves; humans direct the work and hold the gates, and humans and agents clear the same checks under the same contract (<a href="https://github.com/fn64/fn64/blob/main/AGENTS.md">AGENTS.md</a>).
+          The runtime uses strong types, has a test suite that runs the recompiled output, and sets an explicit bar for what counts as a passing fix. It was written from our own debugging notes, public documentation and MIT-licensed source, never from GPL code. Most of the code volume comes from AI agents working in batches. People direct that work and review every change, and agents have to pass the same checks people do. The contract is in <a href="https://github.com/fn64/fn64/blob/main/AGENTS.md">AGENTS.md</a>.
         </p>
 
         <div class="ai-grid">
           <div class="ai-card">
-            <div class="t">Strong types <span class="badge">TRAPS LOUDLY</span></div>
-            <p>Typed Rust runners. Unknown behavior <b>traps loudly</b> instead of returning a plausible zero — past the implemented edge, the runtime names itself rather than guessing.</p>
+            <div class="t">Strong types <span class="badge">TRAPS ON UNKNOWNS</span></div>
+            <p>Generated runners are typed Rust. When the game reaches behavior fn64 has not implemented yet, the runtime traps and says what is missing. It does not return a zero and hope for the best.</p>
           </div>
 
           <div class="ai-card">
-            <div class="t">Behavioral test suite <span class="badge">ASSERTS BEHAVIOR</span></div>
-            <p class="quote">A byte-match against the original ROM only proves the build reproduced it. fn64 also carries a behavioral test suite that asserts the recompiled output <b>behaves</b> correctly: <code>c_smoke</code> links the ABI with a real C caller, and the recompiler has per-instruction oracle suites.</p>
+            <div class="t">Behavioral test suite <span class="badge">RUNS THE OUTPUT</span></div>
+            <p class="quote">Matching the original ROM byte for byte proves the build reproduced it. fn64 also has tests that run the recompiled output and check what it does: <code>c_smoke</code> links the ABI from a real C caller, and the recompiler has per-instruction oracle suites.</p>
           </div>
 
           <div class="ai-card">
-            <div class="t">Validation bar <span class="badge">ONE GATE, ONE CLAIM</span></div>
-            <p>A deterministic fix needs <span class="big-num">1</span> fresh regression run plus the suite it sits in — repeating identical work is not more evidence. A concurrency or timing fix states its failure model and falls back to repeated runs, <span class="big-num">20</span> by default, only when nothing stronger closes the interleaving.</p>
+            <div class="t">Validation bar <span class="badge">WHAT COUNTS AS PASSING</span></div>
+            <p>A fix for a deterministic bug needs <span class="big-num">1</span> fresh regression run plus the suite it belongs to. Re-running identical work adds nothing. A fix for a concurrency or timing bug has to state its failure model first, and falls back to repeated runs, <span class="big-num">20</span> by default, only when nothing stronger closes the interleaving.</p>
             <div class="det-bar" aria-hidden="true">
               <span class="tick"></span>
-              <span class="lbl">deterministic: one run + the enclosing suite</span>
+              <span class="lbl">deterministic: one run plus the enclosing suite</span>
             </div>
             <div class="det-bar" aria-hidden="true">
               <span class="tick"></span><span class="tick"></span><span class="tick"></span><span class="tick"></span><span class="tick"></span>
               <span class="tick dim"></span><span class="tick dim"></span><span class="tick dim"></span><span class="tick dim"></span><span class="tick dim"></span>
-              <span class="lbl">concurrency: repeated runs, ×20 default, if nothing stronger closes it</span>
+              <span class="lbl">concurrency: 20 repeated runs by default, when nothing stronger applies</span>
             </div>
           </div>
 
           <div class="ai-card">
-            <div class="t">Named evidence gates <span class="badge">CHECK IT YOURSELF</span></div>
-            <p>If you want to check any of this rather than take it on faith, the checks and the open items are listed:</p>
+            <div class="t">Where the checks live <span class="badge">IN THE REPO</span></div>
+            <p>Everything above is in the repo, along with the list of what is still open:</p>
             <div class="gates">
               <a href="https://github.com/fn64/fn64/blob/main/AGENTS.md"><span class="arw">↗</span>AGENTS.md</a>
               <a href="https://github.com/fn64/fn64/blob/main/docs/ROADMAP.md"><span class="arw">↗</span>ROADMAP.md</a>
