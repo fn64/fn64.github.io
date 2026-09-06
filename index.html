@@ -73,7 +73,7 @@
       <div>
         <span class="eyebrow">The N64 platform runtime, in Rust</span>
         <h1>Run your recompiled ROM as a <span class="grad">native app.</span></h1>
-        <p class="lede">fn64 is a Rust implementation of the system software an N64 game expects to find underneath it. Recompile the game to native code, link it against fn64, and it runs as an ordinary app on your machine. MIT OR Apache-2.0. There is no emulator in the loop and your ROM stays on your disk.</p>
+        <p class="lede">fn64 turns an N64 game into a native app. It recompiles the game to Rust, it is the libultra runtime that code calls into, and it does the graphics and audio work the console's RSP and RDP used to do. MIT OR Apache-2.0. There is no emulator in the loop and your ROM stays on your disk.</p>
 
         <div class="chips">
           <span class="chip pa"><span class="led"></span>Pre-alpha</span>
@@ -182,8 +182,64 @@
       <div class="section-hd">
         <span class="eyebrow">What it is</span>
         <h2>What fn64 is</h2>
-        <p>A statically recompiled game is real native code. Its functions were translated from MIPS once, ahead of time, and compiled into your binary. On the console, though, those functions called into libultra for nearly everything: the thread scheduler, message queues, timers, DMA to and from the cartridge, controller input, saves, audio. fn64 is a Rust implementation of that layer, so the recompiled code has something to call.</p>
+        <p>A statically recompiled game is real native code: its functions were translated from MIPS once, ahead of time, and compiled into your binary. fn64 does that translation. On the console those functions called into libultra for nearly everything, and the RSP and RDP handled graphics and audio. fn64 is those parts too, in Rust: the runtime the recompiled code calls, and the renderer and audio mixer that do the console's work. All that is left underneath is your OS.</p>
       </div>
+
+      <figure class="diagram" style="margin:0 0 28px">
+        <div class="scroll">
+          <svg viewBox="0 0 960 270" role="img" aria-label="Two stacks side by side. Emulator: the game as MIPS instructions read every frame; an interpreter or JIT; a simulated N64 with libultra running inside it; your OS. fn64: the game recompiled to native code by fn64; the fn64 runtime, libultra in Rust; fn64 render and audio in place of the RSP and RDP; your OS. fn64 covers the top three layers of its stack and there is no interpreter.">
+            <defs>
+              <marker id="ah-stack" markerWidth="9" markerHeight="9" refX="6" refY="3" orient="auto"><path d="M0 0 L6 3 L0 6 Z" fill="var(--ink-3)"/></marker>
+            </defs>
+            <g font-family="IBM Plex Mono, monospace">
+              <!-- ===== left: emulator ===== -->
+              <text x="8" y="22" fill="var(--ink-3)" font-size="10" letter-spacing=".12em">AN EMULATOR</text>
+              <rect x="8" y="34" width="440" height="40" rx="8" fill="var(--panel-2)" stroke="var(--hair)"/>
+              <text x="22" y="54" fill="var(--ink)" font-size="12" font-weight="600">the game</text>
+              <text x="22" y="67" fill="var(--ink-3)" font-size="9.5">MIPS instructions, read from the ROM while it runs</text>
+              <path d="M228 74 V88" stroke="var(--ink-3)" stroke-width="1.4" marker-end="url(#ah-stack)"/>
+              <text x="240" y="86" fill="var(--warn)" font-size="9">every instruction, every frame</text>
+              <rect x="8" y="94" width="440" height="40" rx="8" fill="var(--panel-2)" stroke="var(--warn)" stroke-dasharray="5 4"/>
+              <text x="22" y="114" fill="var(--warn)" font-size="12" font-weight="600">interpreter or JIT</text>
+              <text x="22" y="127" fill="var(--ink-3)" font-size="9.5">translates the instructions at run time</text>
+              <path d="M228 134 V148" stroke="var(--ink-3)" stroke-width="1.4" marker-end="url(#ah-stack)"/>
+              <rect x="8" y="154" width="440" height="64" rx="8" fill="var(--panel-2)" stroke="var(--hair)"/>
+              <text x="22" y="174" fill="var(--ink)" font-size="12" font-weight="600">a simulated N64</text>
+              <text x="22" y="189" fill="var(--ink-3)" font-size="9.5">CPU, RSP, RDP, cartridge, controllers, all modelled</text>
+              <text x="22" y="203" fill="var(--ink-3)" font-size="9.5">libultra runs inside it, as more MIPS to interpret</text>
+              <path d="M228 218 V232" stroke="var(--ink-3)" stroke-width="1.4" marker-end="url(#ah-stack)"/>
+              <rect x="8" y="238" width="440" height="26" rx="8" fill="var(--panel)" stroke="var(--hair)"/>
+              <text x="22" y="255" fill="var(--ink-2)" font-size="11">your OS, GPU, audio device</text>
+
+              <!-- ===== right: fn64 ===== -->
+              <text x="512" y="22" fill="var(--ink-3)" font-size="10" letter-spacing=".12em">FN64</text>
+              <!-- bracket: fn64 covers the top three layers -->
+              <path d="M958 34 H952 V218 H958" fill="none" stroke="var(--s-execute)" stroke-width="1.4"/>
+              <rect x="512" y="34" width="432" height="40" rx="8" fill="color-mix(in srgb, var(--s-recompile) 8%, var(--panel-2))" stroke="var(--s-recompile)"/>
+              <text x="526" y="54" fill="var(--ink)" font-size="12" font-weight="600">the game, recompiled</text>
+              <text x="526" y="67" fill="var(--ink-3)" font-size="9.5">fn64-discover + codegen turn the ROM into native Rust, once</text>
+              <path d="M728 74 V88" stroke="var(--ink-3)" stroke-width="1.4" marker-end="url(#ah-stack)"/>
+              <text x="740" y="86" fill="var(--s-execute)" font-size="9">ordinary function calls</text>
+              <rect x="512" y="94" width="432" height="52" rx="8" fill="color-mix(in srgb, var(--s-execute) 8%, var(--panel-2))" stroke="var(--s-execute)" stroke-width="1.6"/>
+              <text x="526" y="114" fill="var(--s-execute)" font-size="12" font-weight="600">fn64 runtime</text>
+              <text x="526" y="127" fill="var(--ink-3)" font-size="9.5">libultra in Rust: threads, message queues, timers,</text>
+              <text x="526" y="139" fill="var(--ink-3)" font-size="9.5">cartridge DMA, controllers and Paks, saves</text>
+              <path d="M728 146 V160" stroke="var(--ink-3)" stroke-width="1.4" marker-end="url(#ah-stack)"/>
+              <rect x="512" y="166" width="432" height="52" rx="8" fill="color-mix(in srgb, var(--s-present) 8%, var(--panel-2))" stroke="var(--s-present)"/>
+              <text x="526" y="186" fill="var(--s-present)" font-size="12" font-weight="600">fn64 render + audio</text>
+              <text x="526" y="199" fill="var(--ink-3)" font-size="9.5">the RSP and RDP's job: graphics tasks to a software</text>
+              <text x="526" y="211" fill="var(--ink-3)" font-size="9.5">rasteriser, RT64 or wgpu; RSP audio mixed in Rust</text>
+              <path d="M728 218 V232" stroke="var(--ink-3)" stroke-width="1.4" marker-end="url(#ah-stack)"/>
+              <rect x="512" y="238" width="432" height="26" rx="8" fill="var(--panel)" stroke="var(--hair)"/>
+              <text x="526" y="255" fill="var(--ink-2)" font-size="11">your OS, GPU, audio device</text>
+
+              <!-- divider -->
+              <path d="M480 14 V264" stroke="var(--hair)" stroke-dasharray="2 4"/>
+            </g>
+          </svg>
+        </div>
+        <figcaption>// same game, no interpreter. fn64 recompiles it, is the runtime it calls, and does the RSP and RDP's work; only your OS is underneath.</figcaption>
+      </figure>
 
       <div class="emu">
         <div class="emu-body">
@@ -196,7 +252,7 @@
           </div>
           <div class="row fn">
             <div class="lab">fn64 supplies</div>
-            <div class="txt">The runtime those calls land in, the renderers, and the tests that check the result.</div>
+            <div class="txt">The recompiler, the runtime those calls land in, the renderers and audio, and the tests that check the result.</div>
           </div>
         </div>
       </div>
