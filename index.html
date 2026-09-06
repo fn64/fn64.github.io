@@ -72,7 +72,7 @@
     <div class="wrap hero-grid">
       <div>
         <span class="eyebrow">The N64 platform runtime, in Rust</span>
-        <h1>Run your recompiled ROM as a <span class="grad">native app.</span></h1>
+        <h1>Run your recompiled ROM as a native app.</h1>
         <p class="lede">fn64 turns an N64 game into a native app. It recompiles the game to Rust, it is the libultra runtime that code calls into, and it does the graphics and audio work the console's RSP and RDP used to do. MIT OR Apache-2.0. There is no emulator in the loop and your ROM stays on your disk.</p>
 
         <div class="chips">
@@ -303,11 +303,6 @@
               <li class="featured">
                 <span class="chip-name">fn64-cpu-runtime</span>
                 <span class="chip-role">typed runners, linked execution</span>
-                <ul class="chip-points">
-                  <li>one typed Rust runner per recompiled function</li>
-                  <li>links directly against fn64-runtime</li>
-                  <li>emitted by fn64-cpu-runtime-codegen at build time</li>
-                </ul>
               </li>
               <li><span class="chip-name">fn64-cpu-runtime-codegen</span><span class="chip-role">whole-ROM Rust emitter</span></li>
               <li><span class="chip-name">fn64-recomp</span><span class="chip-role">N64Recomp adapter, kept for comparison</span></li>
@@ -329,11 +324,6 @@
               <li class="featured">
                 <span class="chip-name">fn64-abi</span>
                 <span class="chip-role">extern “C” surface</span>
-                <ul class="chip-points">
-                  <li>what recompiled game code links against</li>
-                  <li>marshals arguments and hands off; no logic of its own</li>
-                  <li>signatures checked against real N64Recomp output</li>
-                </ul>
               </li>
               <li><span class="chip-name">fn64-audio</span><span class="chip-role">RSP audio</span></li>
               <li><span class="chip-name">fn64-boot-harness</span><span class="chip-role">brings a title up</span></li>
@@ -346,11 +336,6 @@
               <li class="featured">
                 <span class="chip-name">fn64-render</span>
                 <span class="chip-role">the boundary between game and renderer</span>
-                <ul class="chip-points">
-                  <li>every graphics task passes through here</li>
-                  <li>no backend implementation lives here</li>
-                  <li>identifies microcode by content hash</li>
-                </ul>
               </li>
               <li><span class="chip-name">fn64-render-ir</span><span class="chip-role">render IR, standalone</span></li>
               <li><span class="chip-name">fn64-render-reference</span><span class="chip-role">software rasteriser</span></li>
@@ -366,11 +351,6 @@
               <li class="featured">
                 <span class="chip-name">fn64-certification</span>
                 <span class="chip-role">behavioral gates for backends</span>
-                <ul class="chip-points">
-                  <li>runnable checks a backend has to pass</li>
-                  <li>uses the public renderer API, same as any caller</li>
-                  <li>results are versioned and tied to the exact build</li>
-                </ul>
               </li>
               <li><span class="chip-name">fn64-diff</span><span class="chip-role">finds the first register that disagrees</span></li>
             </ul>
@@ -386,11 +366,6 @@
             <li class="featured">
               <span class="chip-name">fn64-shell</span>
               <span class="chip-role">window, input, audio out</span>
-              <ul class="chip-points">
-                <li>presents the live VI framebuffer to a window</li>
-                <li>keyboard and hot-plugged gamepad input</li>
-                <li>cpal audio out</li>
-              </ul>
             </li>
           </ul>
         </div>
@@ -404,114 +379,11 @@
   <section id="arch">
     <div class="wrap">
       <div class="section-hd">
-        <span class="eyebrow">Where fn64 sits</span>
+        <span class="eyebrow">Two routes</span>
         <h2>Two routes to the same runtime</h2>
-        <p>Both routes start from a ROM on your disk. Which one you take depends on what you already have. Everything below the upstream band is this repo, licensed MIT OR Apache-2.0 down to the RSP audio crate (<code>fn64-audio</code>). There is no GPL code in the tree.</p>
+        <p>Both routes start from a ROM on your disk. Which one you take depends on what you already have. Either way you end up on the same runtime, and everything in it is MIT OR Apache-2.0, down to the RSP audio crate. There is no GPL code in the tree.</p>
       </div>
 
-      <figure class="diagram">
-        <div class="scroll">
-          <svg viewBox="0 0 960 330" role="img" aria-label="Swimlane diagram with three bands. Top band, you supply: your ROM, read locally and never shipped, and optionally N64Recomp output for Route A. Middle band, upstream under MIT: N64Recomp, the C recompiler, and RT64, the C++ renderer. Bottom band, this repo under MIT OR Apache-2.0: fn64-discover, fn64-cpu-runtime-codegen, fn64-cpu-runtime, fn64-abi, fn64-runtime, fn64-render and fn64-shell, chained left to right. Route B runs from your ROM into fn64-discover. Route A runs from N64Recomp output into fn64-abi through fn64-boot-harness. RT64 reaches fn64-render through the fn64-render-rt64 FFI bridge.">
-            <defs>
-              <marker id="ah2" markerWidth="9" markerHeight="9" refX="6" refY="3" orient="auto"><path d="M0 0 L6 3 L0 6 Z" fill="var(--ink-3)"/></marker>
-            </defs>
-            <g font-family="IBM Plex Mono, monospace">
-
-              <!-- ===== band 1: you supply ===== -->
-              <rect x="8" y="14" width="944" height="84" rx="10" fill="var(--panel)" stroke="var(--hair)"/>
-              <text x="20" y="60" fill="var(--ink-3)" font-size="10" letter-spacing=".12em">YOU SUPPLY</text>
-
-              <rect x="116" y="33" width="150" height="46" rx="8" fill="var(--panel-2)" stroke="var(--accent)" stroke-width="1.5"/>
-              <text x="191" y="54" text-anchor="middle" fill="var(--ink)" font-size="12" font-weight="600">your ROM</text>
-              <text x="191" y="69" text-anchor="middle" fill="var(--ink-3)" font-size="9.5">local — never shipped</text>
-
-              <rect x="470" y="33" width="170" height="46" rx="8" fill="var(--panel-2)" stroke="var(--s-recompile)" stroke-width="1.5"/>
-              <text x="555" y="54" text-anchor="middle" fill="var(--ink)" font-size="12" font-weight="600">N64Recomp output</text>
-              <text x="555" y="69" text-anchor="middle" fill="var(--ink-3)" font-size="9.5">optional — Route A</text>
-
-              <!-- ===== band 2: upstream, MIT ===== -->
-              <rect x="8" y="110" width="944" height="84" rx="10" fill="var(--panel)" stroke="var(--hair)"/>
-              <text x="20" y="148" fill="var(--ink-3)" font-size="10" letter-spacing=".12em">UPSTREAM</text>
-              <text x="20" y="162" fill="var(--ink-3)" font-size="10" letter-spacing=".12em">MIT</text>
-
-              <rect x="330" y="129" width="170" height="46" rx="8" fill="none" stroke="var(--hair-2)" stroke-width="1.5"/>
-              <text x="415" y="150" text-anchor="middle" fill="var(--ink)" font-size="12" font-weight="600">N64Recomp</text>
-              <text x="415" y="165" text-anchor="middle" fill="var(--ink-3)" font-size="9.5">C recompiler, MIT</text>
-
-              <rect x="706" y="129" width="150" height="46" rx="8" fill="none" stroke="var(--hair-2)" stroke-width="1.5"/>
-              <text x="781" y="150" text-anchor="middle" fill="var(--ink)" font-size="12" font-weight="600">RT64</text>
-              <text x="781" y="165" text-anchor="middle" fill="var(--ink-3)" font-size="9.5">C++ renderer, MIT</text>
-
-              <!-- ===== band 3: this repo ===== -->
-              <rect x="8" y="206" width="944" height="110" rx="10" fill="var(--panel)" stroke="var(--accent)" stroke-opacity=".5"/>
-              <text x="20" y="248" fill="var(--ink-3)" font-size="10" letter-spacing=".12em">THIS REPO</text>
-              <text x="20" y="262" fill="var(--ink-3)" font-size="10" letter-spacing=".12em">MIT OR</text>
-              <text x="20" y="276" fill="var(--ink-3)" font-size="10" letter-spacing=".12em">Apache-2.0</text>
-
-              <!-- fn64-discover -->
-              <rect x="116" y="232" width="106" height="58" rx="8" fill="var(--panel-2)" stroke="var(--s-discover)" stroke-width="1.5"/>
-              <text x="169" y="256" text-anchor="middle" fill="var(--ink)" font-size="10.5" font-weight="700">fn64-discover</text>
-              <text x="169" y="272" text-anchor="middle" fill="var(--ink-3)" font-size="9">recover boundaries</text>
-              <path d="M222 261 L236 261" stroke="var(--ink-3)" stroke-width="1.3" marker-end="url(#ah2)"/>
-
-              <!-- fn64-cpu-runtime-codegen -->
-              <rect x="236" y="232" width="106" height="58" rx="8" fill="var(--panel-2)" stroke="var(--s-recompile)" stroke-width="1.5"/>
-              <text x="289" y="250" text-anchor="middle" fill="var(--ink)" font-size="10.5" font-weight="700">fn64-cpu-</text>
-              <text x="289" y="263" text-anchor="middle" fill="var(--ink)" font-size="10.5" font-weight="700">runtime-codegen</text>
-              <text x="289" y="278" text-anchor="middle" fill="var(--ink-3)" font-size="9">typed Rust emitter</text>
-              <path d="M342 261 L356 261" stroke="var(--ink-3)" stroke-width="1.3" marker-end="url(#ah2)"/>
-
-              <!-- fn64-cpu-runtime -->
-              <rect x="356" y="232" width="106" height="58" rx="8" fill="var(--panel-2)" stroke="var(--s-recompile)" stroke-width="1.5"/>
-              <text x="409" y="250" text-anchor="middle" fill="var(--ink)" font-size="10.5" font-weight="700">fn64-cpu-</text>
-              <text x="409" y="263" text-anchor="middle" fill="var(--ink)" font-size="10.5" font-weight="700">runtime</text>
-              <text x="409" y="278" text-anchor="middle" fill="var(--ink-3)" font-size="9">linked runners</text>
-              <path d="M462 261 L476 261" stroke="var(--ink-3)" stroke-width="1.3" marker-end="url(#ah2)"/>
-
-              <!-- fn64-abi -->
-              <rect x="476" y="232" width="106" height="58" rx="8" fill="var(--panel-2)" stroke="var(--s-execute)" stroke-width="1.5"/>
-              <text x="529" y="256" text-anchor="middle" fill="var(--ink)" font-size="10.5" font-weight="700">fn64-abi</text>
-              <text x="529" y="272" text-anchor="middle" fill="var(--ink-3)" font-size="9">extern "C" surface</text>
-              <path d="M582 261 L596 261" stroke="var(--ink-3)" stroke-width="1.3" marker-end="url(#ah2)"/>
-
-              <!-- fn64-runtime -->
-              <rect x="596" y="232" width="106" height="58" rx="8" fill="var(--panel-2)" stroke="var(--s-execute)" stroke-width="2"/>
-              <text x="649" y="256" text-anchor="middle" fill="var(--ink)" font-size="10.5" font-weight="700">fn64-runtime</text>
-              <text x="649" y="272" text-anchor="middle" fill="var(--ink-3)" font-size="9">scheduler, DMA, OS</text>
-              <path d="M702 261 L716 261" stroke="var(--ink-3)" stroke-width="1.3" marker-end="url(#ah2)"/>
-
-              <!-- fn64-render -->
-              <rect x="716" y="232" width="106" height="58" rx="8" fill="var(--panel-2)" stroke="var(--s-present)" stroke-width="1.5"/>
-              <text x="769" y="256" text-anchor="middle" fill="var(--ink)" font-size="10.5" font-weight="700">fn64-render</text>
-              <text x="769" y="272" text-anchor="middle" fill="var(--ink-3)" font-size="9">render seam</text>
-              <path d="M822 261 L836 261" stroke="var(--ink-3)" stroke-width="1.3" marker-end="url(#ah2)"/>
-
-              <!-- fn64-shell -->
-              <rect x="836" y="232" width="106" height="58" rx="8" fill="var(--panel-2)" stroke="var(--accent)" stroke-width="1.5"/>
-              <text x="889" y="256" text-anchor="middle" fill="var(--ink)" font-size="10.5" font-weight="700">fn64-shell</text>
-              <text x="889" y="272" text-anchor="middle" fill="var(--ink-3)" font-size="9">the windowed host</text>
-
-              <!-- ===== cross-band edges ===== -->
-              <!-- route B: your ROM -> fn64-discover -->
-              <path d="M191 79 C191 140 169 150 169 232" fill="none" stroke="var(--ink-3)" stroke-width="1.3" marker-end="url(#ah2)"/>
-              <text x="179" y="188" fill="var(--ink-3)" font-size="9">route B</text>
-
-              <!-- route A: N64Recomp output -> fn64-abi (via fn64-boot-harness) -->
-              <path d="M529 79 L529 232" fill="none" stroke="var(--ink-3)" stroke-width="1.3" stroke-dasharray="4 4" marker-end="url(#ah2)"/>
-              <text x="537" y="188" fill="var(--ink-3)" font-size="9">route A · fn64-boot-harness</text>
-
-              <!-- N64Recomp (upstream tool) -> N64Recomp output (what you hold) -->
-              <path d="M450 129 C450 105 490 103 490 79" fill="none" stroke="var(--ink-3)" stroke-width="1.3" stroke-dasharray="4 4" marker-end="url(#ah2)"/>
-              <text x="442" y="108" text-anchor="end" fill="var(--ink-3)" font-size="9">you run it locally</text>
-
-              <!-- RT64 -> fn64-render (fn64-render-rt64 FFI bridge) -->
-              <path d="M781 175 C781 200 769 205 769 232" fill="none" stroke="var(--ink-3)" stroke-width="1.3" stroke-dasharray="4 4" marker-end="url(#ah2)"/>
-              <text x="789" y="188" fill="var(--ink-3)" font-size="9">fn64-render-rt64, FFI</text>
-            </g>
-          </svg>
-        </div>
-        <figcaption>// everything in the bottom band is this repo. your ROM is read locally and never shipped. the GPL boundary sits at the runtime, not the recompiler.</figcaption>
-      </figure>
 
       <div class="routes">
         <article class="route-card ra">
@@ -766,9 +638,9 @@
     var words = ['uture', 'aithful', 'riendly', 'ast'];
     var glosses = [
       'a reusable Rust foundation; the core stays game-agnostic',
-      'unsupported behavior traps with the symbol and call context',
-      'humans and agents follow one contract, AGENTS.md; MIT OR Apache-2.0',
-      'static recompilation emits native host code; performance claims require measurements'
+      'when the runtime hits something it has not implemented, it stops and says so',
+      'MIT OR Apache-2.0, and one contract for everyone who contributes',
+      'native code, not interpretation; speed claims come with measurements'
     ];
     if (!reduceFw) {
       var fi = 0;
