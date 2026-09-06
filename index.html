@@ -187,63 +187,61 @@
 
       <figure class="diagram" style="margin:0 0 28px">
         <div class="scroll">
-          <svg viewBox="0 0 960 270" role="img" aria-label="Two stacks side by side. Emulator: the game as MIPS instructions read every frame; an interpreter or JIT; a simulated N64 with libultra running inside it; your OS. fn64: the game recompiled to native code by fn64; the fn64 runtime, libultra in Rust; fn64 render and audio in place of the RSP and RDP; your OS. fn64 covers the top three layers of its stack and there is no interpreter.">
+          <svg viewBox="0 0 960 310" role="img" aria-label="Cross-section of three layers. Top: the game, native code built once from your ROM by fn64. Middle: fn64, a thick slab with three parts: runtime, libultra in Rust, 116 of 116 calls implemented and gated in CI; render, the RDP's job, with three backends; and audio, the RSP's job. Bottom: your OS, macOS or Linux. The game reaches fn64 through ordinary function calls such as osCreateMesgQueue_recomp.">
             <defs>
               <marker id="ah-stack" markerWidth="9" markerHeight="9" refX="6" refY="3" orient="auto"><path d="M0 0 L6 3 L0 6 Z" fill="var(--ink-3)"/></marker>
             </defs>
             <g font-family="IBM Plex Mono, monospace">
-              <!-- ===== left: emulator ===== -->
-              <text x="8" y="22" fill="var(--ink-3)" font-size="10" letter-spacing=".12em">AN EMULATOR</text>
-              <rect x="8" y="34" width="440" height="40" rx="8" fill="var(--panel-2)" stroke="var(--hair)"/>
-              <text x="22" y="54" fill="var(--ink)" font-size="12" font-weight="600">the game</text>
-              <text x="22" y="67" fill="var(--ink-3)" font-size="9.5">MIPS instructions, read from the ROM while it runs</text>
-              <path d="M228 74 V88" stroke="var(--ink-3)" stroke-width="1.4" marker-end="url(#ah-stack)"/>
-              <text x="240" y="86" fill="var(--warn)" font-size="9">every instruction, every frame</text>
-              <rect x="8" y="94" width="440" height="40" rx="8" fill="var(--panel-2)" stroke="var(--warn)" stroke-dasharray="5 4"/>
-              <text x="22" y="114" fill="var(--warn)" font-size="12" font-weight="600">interpreter or JIT</text>
-              <text x="22" y="127" fill="var(--ink-3)" font-size="9.5">translates the instructions at run time</text>
-              <path d="M228 134 V148" stroke="var(--ink-3)" stroke-width="1.4" marker-end="url(#ah-stack)"/>
-              <rect x="8" y="154" width="440" height="64" rx="8" fill="var(--panel-2)" stroke="var(--hair)"/>
-              <text x="22" y="174" fill="var(--ink)" font-size="12" font-weight="600">a simulated N64</text>
-              <text x="22" y="189" fill="var(--ink-3)" font-size="9.5">CPU, RSP, RDP, cartridge, controllers, all modelled</text>
-              <text x="22" y="203" fill="var(--ink-3)" font-size="9.5">libultra runs inside it, as more MIPS to interpret</text>
-              <path d="M228 218 V232" stroke="var(--ink-3)" stroke-width="1.4" marker-end="url(#ah-stack)"/>
-              <rect x="8" y="238" width="440" height="26" rx="8" fill="var(--panel)" stroke="var(--hair)"/>
-              <text x="22" y="255" fill="var(--ink-2)" font-size="11">your OS, GPU, audio device</text>
+              <!-- ROM feeding the game layer -->
+              <rect x="24" y="36" width="96" height="44" rx="8" fill="none" stroke="var(--s-discover)" stroke-width="1.4" stroke-dasharray="5 4"/>
+              <rect x="50" y="30" width="44" height="10" rx="3" fill="var(--panel)" stroke="var(--s-discover)" stroke-width="1.2" stroke-dasharray="4 3"/>
+              <text x="72" y="64" text-anchor="middle" fill="var(--s-discover)" font-size="13" font-weight="600">ROM</text>
+              <path d="M120 58 H150" stroke="var(--s-discover)" stroke-width="1.4" stroke-dasharray="5 4" marker-end="url(#ah-stack)"/>
+              <text x="72" y="98" text-anchor="middle" fill="var(--ink-3)" font-size="10">recompiled by fn64</text>
 
-              <!-- ===== right: fn64 ===== -->
-              <text x="512" y="22" fill="var(--ink-3)" font-size="10" letter-spacing=".12em">FN64</text>
-              <!-- bracket: fn64 covers the top three layers -->
-              <path d="M958 34 H952 V218 H958" fill="none" stroke="var(--s-execute)" stroke-width="1.4"/>
-              <rect x="512" y="34" width="432" height="40" rx="8" fill="color-mix(in srgb, var(--s-recompile) 8%, var(--panel-2))" stroke="var(--s-recompile)"/>
-              <text x="526" y="54" fill="var(--ink)" font-size="12" font-weight="600">the game, recompiled</text>
-              <text x="526" y="67" fill="var(--ink-3)" font-size="9.5">fn64-discover + codegen turn the ROM into native Rust, once</text>
-              <path d="M728 74 V88" stroke="var(--ink-3)" stroke-width="1.4" marker-end="url(#ah-stack)"/>
-              <text x="740" y="86" fill="var(--s-execute)" font-size="9">ordinary function calls</text>
-              <rect x="512" y="94" width="432" height="52" rx="8" fill="color-mix(in srgb, var(--s-execute) 8%, var(--panel-2))" stroke="var(--s-execute)" stroke-width="1.6"/>
-              <text x="526" y="114" fill="var(--s-execute)" font-size="12" font-weight="600">fn64 runtime</text>
-              <text x="526" y="127" fill="var(--ink-3)" font-size="9.5">libultra in Rust: threads, message queues, timers,</text>
-              <text x="526" y="139" fill="var(--ink-3)" font-size="9.5">cartridge DMA, controllers and Paks, saves</text>
-              <path d="M728 146 V160" stroke="var(--ink-3)" stroke-width="1.4" marker-end="url(#ah-stack)"/>
-              <rect x="512" y="166" width="432" height="52" rx="8" fill="color-mix(in srgb, var(--s-present) 8%, var(--panel-2))" stroke="var(--s-present)"/>
-              <text x="526" y="186" fill="var(--s-present)" font-size="12" font-weight="600">fn64 render + audio</text>
-              <text x="526" y="199" fill="var(--ink-3)" font-size="9.5">the RSP and RDP's job: graphics tasks to a software</text>
-              <text x="526" y="211" fill="var(--ink-3)" font-size="9.5">rasteriser, RT64 or wgpu; RSP audio mixed in Rust</text>
-              <path d="M728 218 V232" stroke="var(--ink-3)" stroke-width="1.4" marker-end="url(#ah-stack)"/>
-              <rect x="512" y="238" width="432" height="26" rx="8" fill="var(--panel)" stroke="var(--hair)"/>
-              <text x="526" y="255" fill="var(--ink-2)" font-size="11">your OS, GPU, audio device</text>
+              <!-- layer 1: the game -->
+              <rect x="158" y="30" width="778" height="56" rx="8" fill="var(--panel-2)" stroke="var(--hair)"/>
+              <text x="180" y="54" fill="var(--ink)" font-size="15" font-weight="600">the game</text>
+              <text x="180" y="72" fill="var(--ink-3)" font-size="11">native code, built once</text>
 
-              <!-- divider -->
-              <path d="M480 14 V264" stroke="var(--hair)" stroke-dasharray="2 4"/>
+              <!-- the seam: one real call -->
+              <path d="M547 86 V112" stroke="var(--ink-3)" stroke-width="1.4" marker-end="url(#ah-stack)"/>
+              <text x="560" y="100" fill="var(--ink-2)" font-size="11">osCreateMesgQueue_recomp(rdram, ctx)</text>
+              <text x="560" y="113" fill="var(--ink-3)" font-size="10">a function call, like all the others</text>
+
+              <!-- layer 2: fn64 slab -->
+              <rect x="158" y="120" width="778" height="112" rx="8" fill="color-mix(in srgb, var(--s-execute) 10%, var(--panel-2))" stroke="var(--s-execute)" stroke-width="1.8"/>
+              <text x="180" y="186" fill="var(--s-execute)" font-size="34" font-weight="700" letter-spacing="-.02em">fn64</text>
+              <g>
+                <rect x="332" y="138" width="184" height="76" rx="6" fill="var(--panel-2)" stroke="color-mix(in srgb, var(--s-execute) 45%, var(--hair))"/>
+                <text x="350" y="166" fill="var(--ink)" font-size="14" font-weight="600">runtime</text>
+                <text x="350" y="184" fill="var(--ink-3)" font-size="10.5">libultra, in Rust</text>
+                <text x="350" y="200" fill="var(--s-execute)" font-size="10.5">116/116 calls, gated in CI</text>
+                <rect x="532" y="138" width="184" height="76" rx="6" fill="var(--panel-2)" stroke="color-mix(in srgb, var(--s-execute) 45%, var(--hair))"/>
+                <text x="550" y="166" fill="var(--ink)" font-size="14" font-weight="600">render</text>
+                <text x="550" y="184" fill="var(--ink-3)" font-size="10.5">the RDP's job</text>
+                <text x="550" y="200" fill="var(--ink-3)" font-size="10.5">software, RT64 or wgpu</text>
+                <rect x="732" y="138" width="184" height="76" rx="6" fill="var(--panel-2)" stroke="color-mix(in srgb, var(--s-execute) 45%, var(--hair))"/>
+                <text x="750" y="166" fill="var(--ink)" font-size="14" font-weight="600">audio</text>
+                <text x="750" y="184" fill="var(--ink-3)" font-size="10.5">the RSP's job</text>
+                <text x="750" y="200" fill="var(--ink-3)" font-size="10.5">mixed in Rust</text>
+              </g>
+
+              <path d="M547 232 V250" stroke="var(--ink-3)" stroke-width="1.4" marker-end="url(#ah-stack)"/>
+
+              <!-- layer 3: your OS -->
+              <rect x="158" y="256" width="778" height="40" rx="8" fill="var(--panel)" stroke="var(--hair)"/>
+              <text x="180" y="281" fill="var(--ink-2)" font-size="13">your OS</text>
+              <text x="914" y="281" text-anchor="end" fill="var(--ink-3)" font-size="11">macOS, Linux</text>
             </g>
           </svg>
         </div>
-        <figcaption>// same game, no interpreter. fn64 recompiles it, is the runtime it calls, and does the RSP and RDP's work; only your OS is underneath.</figcaption>
+        <figcaption>// fn64 is everything between the recompiled game and your OS.</figcaption>
       </figure>
 
       <div class="emu">
         <div class="emu-body">
-          <p>This is a different thing from an emulator. An emulator reads the game's MIPS instructions and interprets or JIT-compiles them while the game runs. fn64 never looks at the instructions. By the time it is involved they are already native code, and its job is to answer their calls.</p>
+          <p>Every call the game makes into libultra lands on a Rust function with the same name and a <code>_recomp</code> suffix. That is the whole interface: 116 functions, all implemented, checked by a gate that runs in CI. What you do with the game's code above that line, and which renderer you pick below it, is up to you.</p>
         </div>
         <div class="supply">
           <div class="row you">
