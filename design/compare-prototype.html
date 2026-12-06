@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Compare prototype</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,500&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#fbfaf7;--ink:#18181a;--ink-2:#4d4d52;--ink-3:#86868c;--line:#e3e1db;--accent:#1f5fd1;--mark:#ff4d2e;
+  --serif:"Newsreader",Georgia,serif;--sans:"IBM Plex Sans",system-ui,sans-serif;--mono:"IBM Plex Mono",ui-monospace,monospace}
+*{box-sizing:border-box;margin:0}
+body{background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:16px;line-height:1.6}
+.wrap{max-width:1040px;margin:0 auto;padding:40px 24px 80px}
+.warn{background:#fff3cd;border:1px solid #e9d38a;color:#6b5400;padding:10px 14px;border-radius:6px;font-size:14px;margin-bottom:28px}
+h1{font-family:var(--serif);font-weight:500;font-size:38px;letter-spacing:-.01em;line-height:1.1}
+.sub{color:var(--ink-2);margin:10px 0 24px;max-width:62ch}
+.pick{display:flex;gap:16px;align-items:center;flex-wrap:wrap;margin-bottom:12px;font-size:14px}
+.pick label{display:flex;gap:8px;align-items:center;color:var(--ink-2)}
+select{font:inherit;padding:6px 8px;border:1px solid var(--line);border-radius:4px;background:#fff}
+.viewer{position:relative;aspect-ratio:4/3;border:1px solid var(--line);overflow:hidden;cursor:crosshair;user-select:none;touch-action:none;background:#000}
+.viewer canvas{position:absolute;inset:0;width:100%;height:100%}
+.viewer canvas.lo{image-rendering:pixelated}
+.split{position:absolute;top:0;bottom:0;width:2px;background:#fff;box-shadow:0 0 0 1px rgba(0,0,0,.35);pointer-events:none}
+.handle{position:absolute;top:50%;width:36px;height:36px;margin:-18px 0 0 -18px;border-radius:50%;background:#fff;box-shadow:0 1px 4px rgba(0,0,0,.4);display:grid;place-items:center;font:600 14px var(--mono);color:var(--ink);cursor:ew-resize;pointer-events:auto}
+.tagl,.tagr{position:absolute;top:10px;background:rgba(0,0,0,.65);color:#fff;font:500 12px var(--mono);padding:4px 8px;border-radius:3px;pointer-events:none}
+.tagl{left:10px}.tagr{right:10px}
+.box{position:absolute;border:2px solid var(--mark);pointer-events:none}
+.box span{position:absolute;top:-2px;left:-2px;transform:translateY(-100%);background:var(--mark);color:#fff;font:600 11px var(--mono);padding:1px 6px}
+input[type=range]{width:100%;margin:10px 0 0}
+.hint{font-size:13px;color:var(--ink-3);margin-top:6px}
+h2{font-family:var(--serif);font-weight:500;font-size:26px;margin:44px 0 6px}
+.detail{border-top:1px solid var(--line);padding:18px 0}
+.detail h3{font-size:15px;font-weight:600;margin-bottom:10px;display:flex;gap:10px;align-items:baseline}
+.detail h3 .n{background:var(--mark);color:#fff;font:600 11px var(--mono);padding:1px 6px}
+.detail h3 .rm{margin-left:auto;font-weight:400;font-size:13px;color:var(--accent);cursor:pointer;background:none;border:0}
+.crops{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.crop canvas{width:100%;aspect-ratio:1;display:block;border:1px solid var(--line);image-rendering:pixelated;background:#000}
+.crop .lab{font:12px var(--mono);color:var(--ink-3);margin-top:4px}
+.crop.win .lab{color:var(--ink)}
+.note{font-size:14px;color:var(--ink-2);margin-top:10px}
+@media (max-width:640px){.crops{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <p class="warn"><b>Prototype.</b> These are synthetic test patterns drawn in your browser, not game captures. They only demonstrate the comparison controls.</p>
+  <h1>Same frame, three ways</h1>
+  <p class="sub">One moment from the same controller input, rendered by an emulator, by the usual N64Recomp + RT64 stack, and by fn64. Drag the line to compare two at a time. Numbered boxes are zoomed below; click anywhere to add your own.</p>
+
+  <div class="pick">
+    <label>Left <select id="left"></select></label>
+    <label>Right <select id="right"></select></label>
+  </div>
+  <div class="viewer" id="viewer">
+    <canvas id="cl"></canvas><canvas id="cr"></canvas>
+    <div class="split" id="split"><div class="handle" id="handle">⇔</div></div>
+    <div class="tagl" id="tagl"></div><div class="tagr" id="tagr"></div>
+  </div>
+  <input type="range" id="pos" min="0" max="100" value="50" aria-label="Comparison split position">
+  <p class="hint">Keyboard: focus the slider and use the arrow keys.</p>
+
+  <h2>Details</h2>
+  <div id="details"></div>
+</div>
+
+<script>
+// Synthetic scene in "N64 units" (320x240). Each source renders it differently.
+const W=320,H=240;
+const SOURCES=[
+  {id:'emu',  name:'mupen64plus (emulator)', scale:1, smooth:false},
+  {id:'rt64', name:'N64Recomp + RT64',        scale:4, smooth:true, soft:true},
+  {id:'fn64', name:'fn64',                    scale:4, smooth:true}
+];
+function scene(ctx,s,src){
+  ctx.save();ctx.scale(s,s);
+  const g=ctx.createLinearGradient(0,0,0,H);g.addColorStop(0,'#1b2a4a');g.addColorStop(1,'#0b1222');
+  ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
+  ctx.fillStyle='#5a3d2b';ctx.beginPath();ctx.moveTo(30,200);ctx.lineTo(290,200);ctx.lineTo(250,140);ctx.lineTo(70,140);ctx.closePath();ctx.fill();
+  ctx.strokeStyle=src.soft?'rgba(230,60,60,.75)':'#e63c3c';ctx.lineWidth=src.soft?2.2:1.6;
+  for(let i=0;i<3;i++){ctx.beginPath();ctx.moveTo(70-i*8,140-i*14);ctx.lineTo(250+i*8,140-i*14);ctx.stroke();
+    ctx.beginPath();ctx.moveTo(70-i*8,140-i*14);ctx.lineTo(30-i*6,200-i*16);ctx.stroke();}
+  ctx.fillStyle='#f2d24b';ctx.font='bold 14px monospace';ctx.fillText('P1 ████████',16,24);
+  ctx.fillStyle='#fff';ctx.font='11px monospace';ctx.fillText('SYNTHETIC TEST PATTERN',96,232);
+  ctx.fillStyle='#9fd3ff';for(let x=0;x<8;x++)for(let y=0;y<4;y++)if((x+y)%2)ctx.fillRect(220+x*4,20+y*4,4,4);
+  ctx.restore();
+}
+const cache={};
+function render(src){
+  if(cache[src.id])return cache[src.id];
+  const c=document.createElement('canvas');c.width=W*src.scale;c.height=H*src.scale;
+  const x=c.getContext('2d');x.imageSmoothingEnabled=src.smooth;scene(x,src.scale,src);
+  if(src.soft){x.filter='blur(1.4px)';x.drawImage(c,0,0);x.filter='none';}
+  return cache[src.id]=c;
+}
+const $=id=>document.getElementById(id);
+const L=$('left'),R=$('right');
+for(const s of SOURCES){L.add(new Option(s.name,s.id));R.add(new Option(s.name,s.id));}
+L.value='rt64';R.value='fn64';
+function paint(cv,src){const img=render(src);cv.width=img.width;cv.height=img.height;cv.getContext('2d').drawImage(img,0,0);cv.className=src.scale===1?'lo':'';}
+function byId(id){return SOURCES.find(s=>s.id===id)}
+function setPos(p){p=Math.max(0,Math.min(100,p));$('pos').value=p;$('cr').style.clipPath=`inset(0 0 0 ${p}%)`;$('split').style.left=p+'%';}
+function draw(){paint($('cl'),byId(L.value));paint($('cr'),byId(R.value));$('tagl').textContent=byId(L.value).name;$('tagr').textContent=byId(R.value).name;setPos(+$('pos').value);}
+L.onchange=R.onchange=draw;$('pos').oninput=e=>setPos(+e.target.value);
+
+let dragging=false;
+const v=$('viewer');
+$('handle').addEventListener('pointerdown',e=>{dragging=true;e.stopPropagation();v.setPointerCapture(e.pointerId)});
+v.addEventListener('pointermove',e=>{if(!dragging)return;const r=v.getBoundingClientRect();setPos((e.clientX-r.left)/r.width*100)});
+v.addEventListener('pointerup',e=>{if(dragging){dragging=false;return}const r=v.getBoundingClientRect();
+  addDetail((e.clientX-r.left)/r.width*W,(e.clientY-r.top)/r.height*H,'Your spot');});
+
+// Details: square crops in N64 units, magnified, all three sources side by side.
+const details=[];
+function addDetail(cx,cy,title,note,size=40){
+  const d={cx,cy,size,title,note,n:details.length+1};details.push(d);renderDetails();
+}
+function renderDetails(){
+  v.querySelectorAll('.box').forEach(b=>b.remove());
+  const root=$('details');root.innerHTML='';
+  details.forEach((d,i)=>{
+    d.n=i+1;
+    const b=document.createElement('div');b.className='box';
+    b.style.left=((d.cx-d.size/2)/W*100)+'%';b.style.top=((d.cy-d.size/2)/H*100)+'%';
+    b.style.width=(d.size/W*100)+'%';b.style.height=(d.size/H*100)+'%';
+    b.innerHTML=`<span>${d.n}</span>`;v.appendChild(b);
+    const el=document.createElement('div');el.className='detail';
+    el.innerHTML=`<h3><span class="n">${d.n}</span>${d.title}<button class="rm" aria-label="Remove detail ${d.n}">remove</button></h3><div class="crops"></div>${d.note?`<p class="note">${d.note}</p>`:''}`;
+    el.querySelector('.rm').onclick=()=>{details.splice(i,1);renderDetails()};
+    const crops=el.querySelector('.crops');
+    for(const s of SOURCES){
+      const img=render(s),k=s.scale,cv=document.createElement('canvas');cv.width=cv.height=d.size*k;
+      cv.getContext('2d').drawImage(img,(d.cx-d.size/2)*k,(d.cy-d.size/2)*k,d.size*k,d.size*k,0,0,d.size*k,d.size*k);
+      const w=document.createElement('div');w.className='crop'+(s.id==='fn64'?' win':'');
+      w.appendChild(cv);w.insertAdjacentHTML('beforeend',`<div class="lab">${s.name}${s.scale>1?` · ${s.scale}×`:' · native'}</div>`);
+      crops.appendChild(w);
+    }
+    root.appendChild(el);
+  });
+}
+draw();
+addDetail(70,140,'Ring rope corner','Placeholder note. With real captures this would state the measured difference, e.g. how many pixels of stair-stepping each renderer shows on the same edge.');
+addDetail(52,20,'Health meter text','Placeholder note: HUD text sharpness at 4×.');
+addDetail(236,28,'Checker texture','Placeholder note: texture filtering on a fine pattern.');
+</script>
+</body>
+</html>

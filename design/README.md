@@ -10,6 +10,7 @@ Working files. Open the HTML directly in a browser — no server needed.
 | `hero-options.html` | Headline options considered before "Run your recompiled ROM as a native app." |
 | `discovery-animations.html` | Prototype animations of four discovery algorithms. Not wired into the site |
 | `port1.png` | The reference photo crop the logomark geometry was measured from |
+| `concepts.html` | December 2026 theme concepts side by side, after the audience widened to players: `concept-1-refined.html`, `concept-2-library.html`, `concept-3-notebook.html`. Game images are placeholders |
 
 ## The mark
 

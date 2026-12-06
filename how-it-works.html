@@ -3,392 +3,226 @@
   <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="theme-color" content="#eef1f4" media="(prefers-color-scheme: light)">
-    <meta name="theme-color" content="#070a0f" media="(prefers-color-scheme: dark)">
-    <meta
-      name="description"
-      content="Two ways to use fn64: link N64Recomp's generated C against the Rust ABI, or let fn64 recompile the ROM into Rust. What each stage produces and what you can check."
-    >
-    <meta property="og:title" content="How fn64 works — two ways in">
-    <meta
-      property="og:description"
-      content="A recompiled N64 game needs a runtime for everything it calls. This page walks through what fn64 does at each stage."
-    >
-    <meta property="og:type" content="website">
-    <meta property="og:url" content="https://fn64.github.io/how-it-works.html">
+    <meta name="theme-color" content="#f6f2ea" media="(prefers-color-scheme: light)">
+    <meta name="theme-color" content="#14110e" media="(prefers-color-scheme: dark)">
+    <meta name="description" content="How fn64 turns an N64 ROM into a native app: the two routes in, the five-stage pipeline and its crates, the renderers, and the evidence behind each claim.">
+    <meta property="og:title" content="How fn64 works">
+    <meta property="og:description" content="Rebuild N64 games from your own ROM as native apps. A clean-room Rust replacement for the N64Recomp toolchain. MIT or Apache-2.0.">
     <meta property="og:image" content="https://fn64.github.io/og-card.png">
     <meta property="og:image:width" content="1200">
     <meta property="og:image:height" content="630">
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="https://fn64.github.io/how-it-works.html">
     <meta name="twitter:card" content="summary_large_image">
-    <meta name="twitter:title" content="How fn64 works — two ways in">
-    <meta name="twitter:description" content="What each stage of fn64 produces and what you can check.">
+    <meta name="twitter:title" content="How fn64 works">
+    <meta name="twitter:description" content="Rebuild N64 games from your own ROM as native apps. A clean-room Rust replacement for the N64Recomp toolchain. MIT or Apache-2.0.">
     <meta name="twitter:image" content="https://fn64.github.io/og-card.png">
-    <title>How fn64 works — two ways in</title>
+    <title>How fn64 works</title>
     <link rel="icon" href="favicon.svg" type="image/svg+xml">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&family=IBM+Plex+Sans:wght@400;450;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700;12..96,800&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="styles.css">
     <script>try{var t=localStorage.getItem('fn64-theme');if(t==='dark'||t==='light')document.documentElement.setAttribute('data-theme',t);}catch(e){}</script>
   </head>
-  <body>
+    <body>
+<a class="skip" href="#main">Skip to content</a>
 
-<header>
+<header class="site">
   <div class="wrap bar">
     <a class="brand" href="index.html" aria-label="fn64 home">
-      <svg class="mark" width="24" height="24" viewBox="0 0 48 48" aria-hidden="true">
-        <path fill-rule="evenodd" d="M24 1a23 23 0 1 0 0 46a23 23 0 1 0 0-46Z M9.229 31.438A1.758 1.758 0 0 1 7.587 30.311A17.584 17.584 0 1 1 40.413 30.311A1.758 1.758 0 0 1 38.771 31.438Z M8.878 24a4.22 4.22 0 1 0 8.44 0a4.22 4.22 0 1 0-8.44 0 M19.78 24a4.22 4.22 0 1 0 8.44 0a4.22 4.22 0 1 0-8.44 0 M30.682 24a4.22 4.22 0 1 0 8.44 0a4.22 4.22 0 1 0-8.44 0"/>
-      </svg>
-      <span class="wordmark" id="wordmark"><span class="f">f</span><span class="n64">n64</span></span>
+      <svg class="mark" width="30" height="30" viewBox="0 0 48 48" aria-hidden="true"><path fill-rule="evenodd" d="M24 1a23 23 0 1 0 0 46a23 23 0 1 0 0-46Z M9.229 31.438A1.758 1.758 0 0 1 7.587 30.311A17.584 17.584 0 1 1 40.413 30.311A1.758 1.758 0 0 1 38.771 31.438Z M8.878 24a4.22 4.22 0 1 0 8.44 0a4.22 4.22 0 1 0-8.44 0 M19.78 24a4.22 4.22 0 1 0 8.44 0a4.22 4.22 0 1 0-8.44 0 M30.682 24a4.22 4.22 0 1 0 8.44 0a4.22 4.22 0 1 0-8.44 0"/></svg>
+      fn64
     </a>
-
-    <nav class="main" id="nav">
-      <a href="index.html">Home</a>
-      <a href="#routes">Routes</a>
-      <a href="#stages">Stages</a>
-      <a href="#check">Checks</a>
-      <a class="gh" href="https://github.com/fn64/fn64" aria-label="fn64 on GitHub">
-        <svg class="gh-mark" width="18" height="18" viewBox="0 0 16 16" aria-hidden="true" fill="currentColor">
-          <path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8Z"/>
-        </svg>
-      </a>
-      <button class="theme-toggle" id="themeBtn" aria-label="Switch to light theme" title="Toggle theme">
-        <svg class="icon-moon" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79Z"/></svg>
-        <svg class="icon-sun" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
-      </button>
+    <button class="menu-btn" id="menuBtn" aria-label="Menu" aria-expanded="false" aria-controls="nav">
+      <svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M3 6h14M3 10h14M3 14h14"/></svg>
+    </button>
+    <nav class="main" id="nav" aria-label="Main">
+      <a href="index.html#games">Games</a>
+      <a href="index.html#start">Get started</a>
+      <a href="./how-it-works.html" aria-current="page">How it works</a>
+      <a href="#evidence">Evidence</a>
+      <a class="gh" href="https://github.com/fn64/fn64">GitHub</a>
     </nav>
-
-    <button class="menu-btn" id="menuBtn" aria-label="Open menu" aria-expanded="false">
-      <svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M2 5h14M2 9h14M2 13h14"/></svg>
+    <button class="theme-toggle" id="themeBtn" aria-label="Use dark theme">
+      <svg class="moon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79Z"/></svg>
+      <svg class="sun" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
     </button>
   </div>
 </header>
 
-<main id="top">
+<main id="main" class="doc">
 
-  <!-- ============ HERO ============ -->
-  <section class="hero">
-    <div class="wrap">
-      <span class="eyebrow">How it works</span>
-      <h1>Two ways in</h1>
-      <p class="lede">To run natively, a game needs two things it does not ship with: native code for its own functions, and a runtime for everything those functions call. fn64 provides both. Which route you take depends on what you already have.</p>
-      <div class="cta">
-        <a class="btn primary" href="#routes">Pick a route →</a>
-        <a class="btn ghost" href="#stages">See the stages</a>
-      </div>
+  <div class="wrap narrow doc-hero">
+    <h1>How fn64 works</h1>
+    <p class="lede">To run on your computer, an N64 game needs its code translated for your processor and replacements for the console software and chips that code relies on. fn64 provides both, in Rust. This page explains how, and what has been checked.</p>
+    <nav class="toc" aria-labelledby="toc-h">
+      <h2 id="toc-h">On this page</h2>
+      <ol>
+        <li><a href="#overview">1. The short version</a></li>
+        <li><a href="#routes">2. Two routes in</a></li>
+        <li><a href="#pipeline">3. The pipeline and its crates</a></li>
+        <li><a href="#rendering">4. Rendering</a></li>
+        <li><a href="#evidence">5. Evidence</a></li>
+        <li><a href="#content">6. Your content stays local</a></li>
+        <li><a href="#licence">7. Licence and clean room</a></li>
+      </ol>
+    </nav>
+  </div>
+
+  <section id="overview">
+    <div class="wrap narrow">
+      <h2><span class="n">1</span>The short version</h2>
+      <p>Recompiling a game means translating its MIPS code, once and before you play, into code your computer runs directly. On the console, that code also leaned on Nintendo's system library, libultra, for threads, timers and saving, and on two chips for graphics (the RDP) and sound (the RSP). fn64 replaces all of it, so the only thing under the game is your operating system.</p>
+      <figure class="fig">
+        <div class="layers" role="img" aria-label="Three layers. Top: the game, native code built once from your ROM. Middle: fn64, with three parts: runtime, a clean-room Rust libultra; render, doing the RDP's job; audio, doing the RSP's job. Bottom: your operating system, macOS today. The game calls fn64 through ordinary function calls.">
+          <div class="layer"><b>The game</b><span>native code, built once from your ROM</span></div>
+          <div class="layer-call">↓ osCreateMesgQueue_recomp(rdram, ctx) and other plain function calls</div>
+          <div class="layer fn64"><b>fn64</b>
+            <div class="layer-parts">
+              <div><b>Runtime</b><span>clean-room Rust libultra</span></div>
+              <div><b>Render</b><span>does the RDP's job</span></div>
+              <div><b>Audio</b><span>does the RSP's job</span></div>
+            </div>
+          </div>
+          <div class="layer"><b>Your operating system</b><span>macOS today; Linux and Windows next</span></div>
+        </div>
+        <figcaption><b>Figure 1.</b> Where fn64 sits. The game never talks to hardware; its calls to console services land in fn64.</figcaption>
+      </figure>
     </div>
   </section>
 
-  <hr class="rule">
-
-  <!-- ============ ROUTES ============ -->
   <section id="routes">
-    <div class="wrap">
-      <div class="section-hd">
-        <span class="eyebrow">Routes</span>
-        <h2>Pick a route</h2>
-        <p>Both routes read the ROM from your disk and end up on the same Rust runtime. They differ in where the game's functions come from.</p>
-      </div>
-
+    <div class="wrap narrow">
+      <h2><span class="n">2</span>Two routes in</h2>
+      <p>Both routes read the ROM from your disk and end up on the same runtime. They differ in where the game's functions come from.</p>
       <div class="routes">
-        <article class="route-card ra">
-          <div class="route-hd">
-            <span class="route-tag">Route A</span>
-            <span class="route-lane mono">C lane — N64Recomp</span>
-          </div>
+        <article class="route">
+          <span class="k">Route A · C lane</span>
           <h3>You already use N64Recomp</h3>
-          <p>Keep its generated <code>RecompiledFuncs/*.c</code>. fn64’s build harness prepares and compiles those functions, registers their sections, and links their <code>_recomp</code> calls to the Rust ABI implementation.</p>
-          <dl class="route-facts">
-            <dt>Game code</dt>
-            <dd>Stays in the N64Recomp C lane.</dd>
-            <dt>Validation</dt>
-            <dd>A real C caller links the static library and exercises the external ABI.</dd>
-            <dt>Game data</dt>
-            <dd>Your local ROM still supplies it at runtime.</dd>
-            <dt>Crates</dt>
-            <dd><code>fn64-boot-harness</code>, <code>fn64-abi</code>, <code>fn64-runtime</code></dd>
+          <p>Keep the <code>RecompiledFuncs/*.c</code> files N64Recomp generated. fn64's build tools compile them and connect their <code>_recomp</code> calls to fn64's runtime.</p>
+          <dl>
+            <dt>Game code</dt><dd>Stays as N64Recomp's C.</dd>
+            <dt>Interface</dt><dd><code>c_smoke</code> links a real C program against fn64 and calls it, so the interface shape is tested.</dd>
+            <dt>Crates</dt><dd><code>fn64-boot-harness</code>, <code>fn64-abi</code>, <code>fn64-runtime</code></dd>
           </dl>
+          <div class="links"><a href="https://github.com/fn64/fn64/blob/main/docs/DESIGN.md">Migration plan</a><a href="https://github.com/fn64/fn64/blob/main/docs/COMPLETENESS.md">ABI coverage</a></div>
         </article>
-
-        <article class="route-card rb">
-          <div class="route-hd">
-            <span class="route-tag">Route B</span>
-            <span class="route-lane mono">Rust lane — fn64-discover</span>
-          </div>
-          <h3>You do not have a finished decomp</h3>
-          <p>fn64 recompiles the ROM into typed Rust runners. <code>fn64-discover</code> recovers the function and section metadata the recompiler needs, and marks anything it could not prove as unresolved.</p>
-          <dl class="route-facts">
-            <dt>Starting point</dt>
-            <dd>You can start before the decomp is finished, and see exactly what is still unproven.</dd>
-            <dt>Unresolved sites</dt>
-            <dd>Listed by name, so you can see what is blocking.</dd>
-            <dt>Linking</dt>
-            <dd>Generated runners link directly to the Rust execution runtime.</dd>
-            <dt>Crates</dt>
-            <dd><code>fn64-discover</code>, <code>fn64-cpu-runtime-codegen</code>, <code>fn64-cpu-runtime</code>, <code>fn64-runtime</code></dd>
+        <article class="route">
+          <span class="k">Route B · Rust lane</span>
+          <h3>You don't have a decomp</h3>
+          <p><code>fn64-discover</code> finds the functions and sections in the ROM and lists anything it couldn't prove. fn64 then recompiles each function to Rust.</p>
+          <dl>
+            <dt>Starting point</dt><dd>Just the ROM. Unproven spots are listed by name, so you know what's left.</dd>
+            <dt>Linking</dt><dd>The generated Rust links straight against fn64's runtime.</dd>
+            <dt>Crates</dt><dd><code>fn64-discover</code>, <code>fn64-cpu-runtime-codegen</code>, <code>fn64-cpu-runtime</code>, <code>fn64-runtime</code></dd>
           </dl>
+          <div class="links"><a href="https://github.com/fn64/fn64/blob/main/docs/DISCOVER-PLAN.md">Discovery plan</a><a href="https://github.com/fn64/fn64#play-wm2000-in-a-window-on-the-all-rust-stack">Worked example: WM2000</a></div>
         </article>
       </div>
     </div>
   </section>
 
-  <hr class="rule">
-
-  <!-- ============ STAGES ============ -->
-  <section id="stages">
-    <div class="wrap">
-      <div class="section-hd">
-        <span class="eyebrow">Stages</span>
-        <h2>What each stage produces</h2>
-        <p>Five stages, each its own crate. Every stage writes its output to disk, so you can swap or re-run one without rebuilding the rest. Each stage has a colour, and that colour follows it everywhere on this page and the home page.</p>
-      </div>
-
-      <figure class="diagram">
-        <div class="scroll">
-          <svg viewBox="0 0 960 200" role="img" aria-label="Five-stage pipeline: Discover retains proven facts, Recompile emits typed Rust runners, Execute links to the platform runtime, Present draws through backend seams, Prove grades with executable checks. Each stage writes an artifact.">
-            <defs>
-              <marker id="ah" markerWidth="9" markerHeight="9" refX="6" refY="3" orient="auto"><path d="M0 0 L6 3 L0 6 Z" fill="var(--ink-3)"/></marker>
-            </defs>
-            <line x1="24" y1="150" x2="936" y2="150" stroke="var(--hair)" stroke-width="1"/>
-            <g font-family="IBM Plex Mono, monospace">
-              <!-- Discover -->
-              <g>
-                <rect x="24" y="52" width="150" height="66" rx="9" fill="var(--panel-2)" stroke="var(--s-discover)" stroke-width="1.5"/>
-                <rect x="24" y="52" width="4" height="66" rx="2" fill="var(--s-discover)"/>
-                <text x="42" y="80" fill="var(--ink)" font-size="14" font-weight="600">Discover</text>
-                <text x="42" y="100" fill="var(--ink-3)" font-size="10.5">content-free metadata</text>
-                <line x1="99" y1="118" x2="99" y2="150" stroke="var(--s-discover)" stroke-width="1.5"/>
-                <circle cx="99" cy="150" r="3.5" fill="var(--s-discover)"/>
-              </g>
-              <path d="M174 85 L198 85" stroke="var(--ink-3)" stroke-width="1.3" marker-end="url(#ah)"/>
-              <!-- Recompile -->
-              <g>
-                <rect x="204" y="52" width="150" height="66" rx="9" fill="var(--panel-2)" stroke="var(--s-recompile)" stroke-width="1.5"/>
-                <rect x="204" y="52" width="4" height="66" rx="2" fill="var(--s-recompile)"/>
-                <text x="222" y="80" fill="var(--ink)" font-size="14" font-weight="600">Recompile</text>
-                <text x="222" y="100" fill="var(--ink-3)" font-size="10.5">native code</text>
-                <line x1="279" y1="118" x2="279" y2="150" stroke="var(--s-recompile)" stroke-width="1.5"/>
-                <circle cx="279" cy="150" r="3.5" fill="var(--s-recompile)"/>
-              </g>
-              <path d="M354 85 L378 85" stroke="var(--ink-3)" stroke-width="1.3" marker-end="url(#ah)"/>
-              <!-- Execute -->
-              <g>
-                <rect x="384" y="52" width="150" height="66" rx="9" fill="var(--panel-2)" stroke="var(--s-execute)" stroke-width="1.5"/>
-                <rect x="384" y="52" width="4" height="66" rx="2" fill="var(--s-execute)"/>
-                <text x="402" y="80" fill="var(--ink)" font-size="14" font-weight="600">Execute</text>
-                <text x="402" y="100" fill="var(--ink-3)" font-size="10.5">frame + audio census</text>
-                <line x1="459" y1="118" x2="459" y2="150" stroke="var(--s-execute)" stroke-width="1.5"/>
-                <circle cx="459" cy="150" r="3.5" fill="var(--s-execute)"/>
-              </g>
-              <path d="M534 85 L558 85" stroke="var(--ink-3)" stroke-width="1.3" marker-end="url(#ah)"/>
-              <!-- Present -->
-              <g>
-                <rect x="564" y="52" width="150" height="66" rx="9" fill="var(--panel-2)" stroke="var(--s-present)" stroke-width="1.5"/>
-                <rect x="564" y="52" width="4" height="66" rx="2" fill="var(--s-present)"/>
-                <text x="582" y="80" fill="var(--ink)" font-size="14" font-weight="600">Present</text>
-                <text x="582" y="100" fill="var(--ink-3)" font-size="10.5">rendered frame</text>
-                <line x1="639" y1="118" x2="639" y2="150" stroke="var(--s-present)" stroke-width="1.5"/>
-                <circle cx="639" cy="150" r="3.5" fill="var(--s-present)"/>
-              </g>
-              <path d="M714 85 L738 85" stroke="var(--ink-3)" stroke-width="1.3" marker-end="url(#ah)"/>
-              <!-- Prove -->
-              <g>
-                <rect x="744" y="52" width="150" height="66" rx="9" fill="var(--panel-2)" stroke="var(--s-prove)" stroke-width="1.5"/>
-                <rect x="744" y="52" width="4" height="66" rx="2" fill="var(--s-prove)"/>
-                <text x="762" y="80" fill="var(--ink)" font-size="14" font-weight="600">Prove</text>
-                <text x="762" y="100" fill="var(--ink-3)" font-size="10.5">graded evidence</text>
-                <line x1="819" y1="118" x2="819" y2="150" stroke="var(--s-prove)" stroke-width="1.5"/>
-                <circle cx="819" cy="150" r="3.5" fill="var(--s-prove)"/>
-              </g>
-              <text x="24" y="180" fill="var(--ink-3)" font-size="10.5" letter-spacing=".08em">ARTIFACT ↑ per stage — inspect or re-run any one in isolation</text>
-            </g>
-          </svg>
-        </div>
-        <figcaption>// each stage writes an inspectable artifact and can be re-run on its own</figcaption>
-      </figure>
-
-      <div class="stages">
-        <div class="stage-card"><span class="marker"><span class="sq"></span>01 Discover</span><p>Read a ROM, keep what can be proved, name what is still unresolved. <b>Out:</b> metadata, with no game content in it.</p></div>
-        <div class="stage-card"><span class="marker"><span class="sq"></span>02 Recompile</span><p>Turn each MIPS function into a typed Rust runner. <b>Out:</b> native code.</p></div>
-        <div class="stage-card"><span class="marker"><span class="sq"></span>03 Execute</span><p>Link the recompiled code against fn64’s runtime. <b>Out:</b> a frame and audio census.</p></div>
-        <div class="stage-card"><span class="marker"><span class="sq"></span>04 Present</span><p>Draw graphics and mix audio through swappable backends. <b>Out:</b> a rendered frame.</p></div>
-        <div class="stage-card"><span class="marker"><span class="sq"></span>05 Prove</span><p>Check ABI shape, generated code and determinism against runnable tests. <b>Out:</b> test results.</p></div>
-      </div>
+  <section id="pipeline">
+    <div class="wrap narrow">
+      <h2><span class="n">3</span>The pipeline and its crates</h2>
+      <p>Five stages, nineteen crates. Each stage saves its output to disk, so you can inspect it or re-run one stage without redoing the rest. The crates are separate, so you can use one without the others. None are on crates.io yet; build them from the repository.</p>
+      <ol class="pipeline">
+        <li class="stage"><div><h3>Discover</h3><p>Reads the ROM and records where functions and sections are, plus a list of what it couldn't prove. It writes metadata only, never game content.</p><ul class="crates"><li>fn64-discover <span>finds functions from the ROM</span></li></ul></div></li>
+        <li class="stage"><div><h3>Recompile</h3><p>Turns each MIPS function into Rust and compiles it to native code.</p><ul class="crates"><li>fn64-cpu-runtime-codegen <span>whole-ROM Rust emitter</span></li><li>fn64-recomp <span>N64Recomp adapter, kept for comparison</span></li></ul></div></li>
+        <li class="stage"><div><h3>Run</h3><p>Links the recompiled code against the runtime and runs it.</p><ul class="crates"><li>fn64-runtime <span>libultra, memory, DMA and the I/O chips</span></li><li>fn64-abi <span>the C interface recompiled code calls</span></li><li>fn64-cpu-runtime <span>runs recompiled Rust</span></li><li>fn64-audio <span>RSP audio</span></li><li>fn64-boot-harness <span>brings a game up</span></li></ul></div></li>
+        <li class="stage"><div><h3>Present</h3><p>Draws each frame and plays the sound, in a window with controls.</p><ul class="crates"><li>fn64-render <span>decides what to draw</span></li><li>fn64-render-ir <span>shared render types</span></li><li>fn64-render-wgpu <span>the Rust renderer</span></li><li>fn64-render-reference <span>software renderer</span></li><li>fn64-render-rt64 <span>RT64, for comparison</span></li><li>fn64-render-conformance <span>recorded frames for comparing renderers</span></li><li>fn64-shell <span>window, input, audio out</span></li></ul></div></li>
+        <li class="stage"><div><h3>Check</h3><p>Tests the interface, the generated code and what each renderer draws.</p><ul class="crates"><li>fn64-certification <span>checks what each renderer draws</span></li><li>fn64-diff <span>compares register state between runs</span></li><li>fn64-rt64-characterization <span>RT64 comparison evidence, never shipped</span></li><li>fn64-timing-trace <span>records device timing</span></li></ul></div></li>
+      </ol>
     </div>
   </section>
 
-  <hr class="rule">
-
-  <!-- ============ CHECKS ============ -->
-  <section id="check">
-    <div class="wrap">
-      <div class="section-hd">
-        <span class="eyebrow">Checks</span>
-        <h2>What you can check yourself</h2>
-        <p>Five things in the repo you can run or read yourself. A fix for a deterministic bug needs one fresh regression run plus the suite it belongs to. A fix for a concurrency or timing bug falls back to repeated runs, twenty by default, and only when nothing stronger closes the interleaving. A green run tells you about the gate it exercised and nothing else.</p>
-      </div>
-
-      <dl class="checks">
-        <dt class="mono">c_smoke</dt>
-        <dd>Link-tests the ABI with a real C caller against the static library.</dd>
-        <dt class="mono">Instruction oracles</dt>
-        <dd>Generated callable bodies diffed against N64Recomp output.</dd>
-        <dt class="mono">scripts/lane-parity.sh</dt>
-        <dd>Compares the C lane against the Rust lane. It currently refuses to treat the legacy C output as the source of truth, because nothing has established that mechanically.</dd>
-        <dt class="mono">docs/PARITY-METHOD.md</dt>
-        <dd>Writes down the blind spot in each of those checks. A differential that cannot be run is not counted as evidence.</dd>
-        <dt class="mono"><a href="https://github.com/fn64/fn64/blob/main/docs/ROADMAP.md">docs/ROADMAP.md</a></dt>
-        <dd>Every known gap, by name. Unimplemented behavior traps instead of returning zero.</dd>
-      </dl>
-    </div>
-  </section>
-
-  <hr class="rule">
-
-  <!-- ============ RENDERING ============ -->
   <section id="rendering">
-    <div class="wrap">
-      <div class="section-hd">
-        <span class="eyebrow">Rendering</span>
-        <h2>Rendering goes through one boundary</h2>
-        <p>Graphics pass through a backend-neutral layer. The layer decides what gets drawn and the backend behind it only draws. That is what makes the backend swappable.</p>
-      </div>
+    <div class="wrap narrow">
+      <h2><span class="n">4</span>Rendering</h2>
+      <p>Graphics go through one layer that decides what to draw, and a renderer behind it that only draws. That split is what lets fn64 swap renderers and compare them. WM2000 plays on fn64's Rust renderer with no C++ in the build. Ocarina of Time currently draws with RT64.</p>
+      <dl class="defs">
+        <dt>fn64-render</dt><dd>The layer in the middle. It decides which graphics commands run and in what order, and knows nothing about any particular renderer.</dd>
+        <dt>fn64-render-wgpu</dt><dd>fn64's renderer, in Rust. It hands work to the GPU only where the GPU's output has been shown to match the exact result.</dd>
+        <dt>fn64-render-reference</dt><dd>A software renderer. Slow, but it needs no GPU and draws the same frame every time, so its tests run without a graphics card.</dd>
+        <dt>fn64-render-rt64</dt><dd>Connects RT64, a C++ renderer, so fn64's renderer can be compared against it. The C++ stays in this one crate, built only if you ask for it.</dd>
+        <dt>fn64-render-conformance</dt><dd>Recorded graphics commands replayed through each renderer, plus the check that scores the Rust renderer against RT64.</dd>
+      </dl>
+      <details class="more"><summary>Where the RT64 comparison runs</summary><div><p>Comparing against RT64 needs Vulkan, D3D12 or Metal, which the CI machines don't have, so that comparison is run by hand for now. A nightly check using a software Vulkan driver is being set up.</p></div></details>
+    </div>
+  </section>
 
-      <figure class="diagram">
-        <div class="scroll">
-          <svg viewBox="0 0 720 276" role="img" aria-label="Render seam diagram: fn64-render, the backend-neutral seam doing ordered microcode admission, feeds three backends in a row: fn64-render-reference, a deterministic pure-Rust GPU-free oracle; fn64-render-rt64, the faithful lane with C++ behind one FFI crate; and fn64-render-wgpu, an early fixture not yet wired to the shell. Below the row, fn64-render-conformance grades the backends.">
-            <defs>
-              <marker id="ah5" markerWidth="9" markerHeight="9" refX="6" refY="3" orient="auto"><path d="M0 0 L6 3 L0 6 Z" fill="var(--ink-3)"/></marker>
-            </defs>
-            <g font-family="IBM Plex Mono, monospace">
-              <!-- seam -->
-              <g>
-                <rect x="260" y="14" width="200" height="66" rx="9" fill="var(--panel-2)" stroke="var(--s-present)" stroke-width="1.5"/>
-                <rect x="260" y="14" width="4" height="66" rx="2" fill="var(--s-present)"/>
-                <text x="276" y="38" fill="var(--ink)" font-size="13" font-weight="600">fn64-render</text>
-                <text x="276" y="56" fill="var(--ink-3)" font-size="10.5">render seam, backend-neutral</text>
-                <text x="276" y="70" fill="var(--ink-3)" font-size="10.5">ordered microcode admission</text>
-              </g>
-              <!-- seam -> backends bus -->
-              <path d="M360 80 L360 96" stroke="var(--ink-3)" stroke-width="1.3"/>
-              <path d="M136 96 L584 96" stroke="var(--ink-3)" stroke-width="1.3"/>
-              <path d="M136 96 L136 114" stroke="var(--ink-3)" stroke-width="1.3" marker-end="url(#ah5)"/>
-              <path d="M360 96 L360 114" stroke="var(--ink-3)" stroke-width="1.3" marker-end="url(#ah5)"/>
-              <path d="M584 96 L584 114" stroke="var(--ink-3)" stroke-width="1.3" marker-end="url(#ah5)"/>
-              <!-- reference -->
-              <g>
-                <rect x="36" y="114" width="200" height="66" rx="9" fill="var(--panel-2)" stroke="var(--s-present)" stroke-width="1.5"/>
-                <rect x="36" y="114" width="4" height="66" rx="2" fill="var(--s-present)"/>
-                <text x="52" y="138" fill="var(--ink)" font-size="13" font-weight="600">fn64-render-reference</text>
-                <text x="52" y="156" fill="var(--ink-3)" font-size="10.5">deterministic, pure Rust,</text>
-                <text x="52" y="170" fill="var(--ink-3)" font-size="10.5">GPU-free oracle</text>
-              </g>
-              <!-- rt64 -->
-              <g>
-                <rect x="260" y="114" width="200" height="66" rx="9" fill="var(--panel-2)" stroke="var(--s-present)" stroke-width="1.5"/>
-                <rect x="260" y="114" width="4" height="66" rx="2" fill="var(--s-present)"/>
-                <text x="276" y="138" fill="var(--ink)" font-size="13" font-weight="600">fn64-render-rt64</text>
-                <text x="276" y="156" fill="var(--ink-3)" font-size="10.5">faithful lane,</text>
-                <text x="276" y="170" fill="var(--ink-3)" font-size="10.5">C++ behind one FFI crate</text>
-              </g>
-              <!-- wgpu -->
-              <g>
-                <rect x="484" y="114" width="200" height="66" rx="9" fill="var(--panel-2)" stroke="var(--s-present)" stroke-width="1.5"/>
-                <rect x="484" y="114" width="4" height="66" rx="2" fill="var(--s-present)"/>
-                <text x="500" y="138" fill="var(--ink)" font-size="13" font-weight="600">fn64-render-wgpu</text>
-                <text x="500" y="156" fill="var(--ink-3)" font-size="10.5">early fixture,</text>
-                <text x="500" y="170" fill="var(--ink-3)" font-size="10.5">not wired to the shell yet</text>
-              </g>
-              <!-- backends -> conformance (dashed) -->
-              <path d="M136 180 L136 194 M360 180 L360 194 M584 180 L584 194" stroke="var(--ink-3)" stroke-width="1.3" stroke-dasharray="4 3"/>
-              <path d="M136 194 L584 194" stroke="var(--ink-3)" stroke-width="1.3" stroke-dasharray="4 3"/>
-              <path d="M360 194 L360 208" stroke="var(--ink-3)" stroke-width="1.3" stroke-dasharray="4 3"/>
-              <!-- conformance -->
-              <g>
-                <rect x="260" y="208" width="200" height="50" rx="9" fill="none" stroke="var(--s-prove)" stroke-width="1.5"/>
-                <text x="276" y="230" fill="var(--ink)" font-size="13" font-weight="600">fn64-render-conformance</text>
-                <text x="276" y="248" fill="var(--ink-3)" font-size="10.5">grades the backends</text>
-              </g>
-            </g>
-          </svg>
+  <section id="evidence">
+    <div class="wrap narrow">
+      <h2><span class="n">5</span>Evidence</h2>
+      <p>Everything here can be re-run from the repository. A passing check proves only what that check tests, and the rules for what counts as a fix are in <a href="https://github.com/fn64/fn64/blob/main/AGENTS.md">AGENTS.md</a>.</p>
+
+      <h3 id="discovery">Discovery finds functions without guessing</h3>
+      <p>A missed function means a little extra work. A function placed wrongly can cost hours chasing a bug that isn't there, so <code>fn64-discover</code> only records what it can prove. In every game measured, it has placed none wrongly.</p>
+      <figure class="fig">
+        <div class="panel">
+          <table class="recall">
+            <caption class="sr-only">Functions found in each game's boot code, checked against public answer keys</caption>
+            <thead><tr><th scope="col">Game</th><th scope="col" class="chart"><span class="sr-only">Share found</span></th><th scope="col" class="num">Found</th><th scope="col" class="num fn">Functions</th><th scope="col" class="num">Wrong</th></tr></thead>
+            <tbody><tr><th scope="row">Ocarina of Time</th><td class="chart"><span class="track"><i style="--w:86.9%"></i></span></td><td class="num">86.9%</td><td class="num fn">119 / 137</td><td class="num">0</td></tr><tr><th scope="row">WM2000</th><td class="chart"><span class="track"><i style="--w:82.4%"></i></span></td><td class="num">82.4%</td><td class="num fn">698 / 847</td><td class="num">0</td></tr><tr><th scope="row">Super Mario 64</th><td class="chart"><span class="track"><i style="--w:92.9%"></i></span></td><td class="num">92.9%</td><td class="num fn">2,816 / 3,030</td><td class="num">0</td></tr><tr><th scope="row">WWF No Mercy</th><td class="chart"><span class="track"><i style="--w:84.8%"></i></span></td><td class="num">84.8%</td><td class="num fn">835 / 985</td><td class="num">0</td></tr><tr><th scope="row">Majora's Mask</th><td class="chart"><span class="track"><i style="--w:82.7%"></i></span></td><td class="num">82.7%</td><td class="num fn">402 / 486</td><td class="num">0</td></tr><tr><th scope="row">Kirby 64</th><td class="chart"><span class="track"><i style="--w:75.7%"></i></span></td><td class="num">75.7%</td><td class="num fn">402 / 531</td><td class="num">0</td></tr></tbody>
+          </table>
         </div>
-        <figcaption>// the seam decides what to draw and the backend draws it. reference is the oracle; RT64 is the fast, hardware-faithful backend.</figcaption>
+        <figcaption><b>Figure 2.</b> Functions found in each game's boot code, checked against public answer keys. Across a whole game, Majora's Mask reached 16,443 of 17,108 functions (96.1%), again with none wrong (August 2026, <a href="https://github.com/fn64/fn64/blob/main/docs/DISCOVER-PLAN.md">DISCOVER-PLAN.md</a>).</figcaption>
       </figure>
+      <details class="more"><summary>How these runs were set up</summary><div><p>Each run started from another game's ROM and answer key, and four also used setup files taken from their decomp projects. Ocarina of Time's row is its 137 boot functions, out of about 13,000 in the whole game. Results on games nobody has studied are still being measured. The <a href="https://github.com/fn64/fn64#discovery-corpus">README</a> has the exact commands.</p></div></details>
 
-      <dl class="checks">
-        <dt class="mono">fn64-render</dt>
-        <dd>The boundary itself. It orders microcode admission and inspects completion, and knows nothing about any particular backend.</dd>
-        <dt class="mono">fn64-render-reference</dt>
-        <dd>A deterministic pure-Rust backend with a software rasteriser. Slow, but it needs no GPU and produces the same frame every time.</dd>
-        <dt class="mono">fn64-render-rt64</dt>
-        <dd>An FFI bridge to RT64 for the fast path. All C++ interop is quarantined in this one crate.</dd>
-        <dt class="mono">fn64-render-wgpu</dt>
-        <dd>A pure-Rust wgpu backend, today only the bounded M3.1 headless submission/readback lifecycle fixture: one synthetic 2x2 fill/FullSync packet, not connected to ABI, runtime, shell, VI or general RDP decoding, and no parity or performance claim rests on it yet.</dd>
-        <dt class="mono">fn64-render-conformance</dt>
-        <dd>Replay fixtures decoded in Rust, plus the RT64-versus-Rust parity check the backends are scored against. It fails closed.</dd>
+      <h3 id="rebuild">ROMs rebuilt byte for byte</h3>
+      <p>Decompilation projects prove their work by rebuilding the original ROM exactly. A recompiled game can't do that directly, because it becomes native code. fn64 rebuilds its map of the game's code instead: each proven region is turned back into assembly, assembled, and written into a ROM image whose checksum must match the original.</p>
+      <p>That passed for seven games: Majora's Mask, Ocarina of Time, Clay Fighter 63⅓ (no decomp exists), Buck Bumble, Penny Racers, Automobili Lamborghini and Ridge Racer 64. Code fn64 couldn't prove, along with the game's data, is carried over unchanged. See <a href="https://github.com/fn64/fn64/blob/main/docs/DISCOVER-PLAN.md">DISCOVER-PLAN.md</a>.</p>
+
+      <h3 id="checks">Checks you can run</h3>
+      <dl class="defs">
+        <dt>c_smoke</dt><dd>Builds a real C program against fn64's library and calls it, so the interface N64Recomp's code expects is tested by running it.</dd>
+        <dt>Instruction oracles</dt><dd>Compare fn64's generated code for each instruction against N64Recomp's output.</dd>
+        <dt>scripts/lane-parity.sh</dt><dd>Compares the C build with the Rust build, frame by frame. It refuses to treat the old C output as the reference until that output has itself been checked.</dd>
+        <dt>docs/PARITY-METHOD.md</dt><dd>Lists what each check can't see.</dd>
+        <dt><a href="https://github.com/fn64/fn64/blob/main/docs/ROADMAP.md">docs/ROADMAP.md</a></dt><dd>Every known gap, by name.</dd>
       </dl>
 
-      <div class="note-panel">
-        <p>The reference backend exists so there is something to compare against. It needs no GPU, no driver and no C++, so <code>cargo test</code> runs without a GPU and produces the same frame every time. There is a cross-backend pixel differential and it works, but it is narrow and runs by hand, because RT64 needs Vulkan, D3D12 or Metal and the CI machines do not have one. Widening it is on the roadmap.</p>
-      </div>
+      <h3 id="next">Coming next</h3>
+      <p>Matched screenshot comparisons: the same frame from the same controller input, captured from an emulator, from the N64Recomp stack and from fn64 at stated settings, with pixel differences measured. Speed numbers will be published with how they were measured.</p>
     </div>
   </section>
 
-  <hr class="rule">
-
-  <!-- ============ CONTENT STAYS LOCAL ============ -->
   <section id="content">
-    <div class="wrap">
-      <div class="section-hd">
-        <span class="eyebrow">Your content</span>
-        <h2>Your content stays local</h2>
-      </div>
-      <div class="note-panel">
-        <p>Both routes keep game content and title-specific work in your project. This repository holds tooling and runtime code only: no game assets, no ROM bytes, no recompiled game output. You supply the ROM, it is read locally, and everything derived from it stays on your disk and out of git.</p>
-        <p>The discovery tool only emits metadata, never game assets, so its output is safe to paste into an issue or commit to a public repo.</p>
-      </div>
+    <div class="wrap narrow">
+      <h2><span class="n">6</span>Your content stays local</h2>
+      <p>The fn64 repository contains tools and runtime code only: no game assets, ROM data or recompiled game code. You supply the ROM, it's read on your computer, and everything built from it stays there. <code>fn64-discover</code> writes only metadata, so you can paste its output into an issue or commit it to a public repository.</p>
     </div>
   </section>
 
-  <hr class="rule">
-
-  <!-- ============ LICENCE ============ -->
   <section id="licence">
-    <div class="wrap">
-      <div class="section-hd">
-        <span class="eyebrow">Licence</span>
-        <h2>MIT OR Apache-2.0, checked at build time</h2>
-        <p>fn64’s own code is MIT OR Apache-2.0. You can ship it, fork it, embed it in a commercial product, and license your own work on top of it however you like.</p>
-      </div>
-      <div class="note-panel">
-        <p>The dependency tree is permissive throughout, with no copyleft, but it is not MIT-only: <code>winit</code> and <code>cpal</code> are Apache-2.0, so a build that wants a window and audio takes Apache terms. The debug overlay also embeds egui’s default fonts, which carry OFL-1.1 and the Ubuntu Font Licence. Neither is onerous, and both want attribution in anything you distribute.</p>
-        <p>The runtime is clean-room in the usual sense: it was written from our own debugging notes, public documentation and MIT-licensed source, and nobody working on it read GPL implementation code.</p>
-        <p>The build checks this. N64Recomp’s generated C includes <code>librecomp/sections.h</code> unconditionally, because it was written for a GPL-3.0 runtime. fn64 ships its own header at that path and puts its include directory first, so the compiler picks up fn64’s version even when the original is installed. Your generated code links against the Rust runtime unchanged, and the GPL implementation is never compiled in.</p>
-        <p>RT64 is MIT and stays behind an FFI boundary in its own crate, so a port that does not want the C++ dependency can take the reference backend and never link it.</p>
-      </div>
+    <div class="wrap narrow">
+      <h2><span class="n">7</span>Licence and clean room</h2>
+      <p>fn64's own code is MIT or Apache-2.0. You can ship it, fork it, put it in a commercial product, and license your own work on top however you like.</p>
+      <p>fn64 is a clean-room implementation, written from our own debugging notes, public documentation and MIT-licensed code. Nobody working on it reads GPL runtime code.</p>
+      <p>The build also keeps GPL code out of your binary. Code generated by N64Recomp includes <code>librecomp/sections.h</code>, a header from the GPL runtime. fn64 ships its own file with that name and puts it first on the include path, so your generated code compiles against fn64 unchanged and no GPL code is compiled in.</p>
+      <details class="more"><summary>Dependency licences</summary><div><p>Every dependency is permissive, but not all are MIT. <code>winit</code> and <code>cpal</code> are Apache-2.0, so a build with a window and sound is under Apache terms. The debug overlay includes egui's default fonts, under OFL-1.1 and the Ubuntu Font Licence. Both ask for attribution when you distribute. RT64 is MIT and lives in its own crate, so a port that doesn't want C++ never links it.</p></div></details>
     </div>
   </section>
 
 </main>
 
-<footer>
-  <div class="wrap foot-grid">
-    <div class="foot-brand">
-      <svg class="mark" width="22" height="22" viewBox="0 0 48 48" aria-hidden="true">
-        <path fill-rule="evenodd" d="M24 1a23 23 0 1 0 0 46a23 23 0 1 0 0-46Z M9.229 31.438A1.758 1.758 0 0 1 7.587 30.311A17.584 17.584 0 1 1 40.413 30.311A1.758 1.758 0 0 1 38.771 31.438Z M8.878 24a4.22 4.22 0 1 0 8.44 0a4.22 4.22 0 1 0-8.44 0 M19.78 24a4.22 4.22 0 1 0 8.44 0a4.22 4.22 0 1 0-8.44 0 M30.682 24a4.22 4.22 0 1 0 8.44 0a4.22 4.22 0 1 0-8.44 0"/>
-      </svg>
-      <span class="foot-tag">The N64 platform runtime, in Rust.</span>
+<footer class="site">
+  <div class="wrap">
+    <div class="foot-grid">
+      <span class="foot-brand"><svg class="mark" width="22" height="22" viewBox="0 0 48 48" aria-hidden="true"><path fill-rule="evenodd" d="M24 1a23 23 0 1 0 0 46a23 23 0 1 0 0-46Z M9.229 31.438A1.758 1.758 0 0 1 7.587 30.311A17.584 17.584 0 1 1 40.413 30.311A1.758 1.758 0 0 1 38.771 31.438Z M8.878 24a4.22 4.22 0 1 0 8.44 0a4.22 4.22 0 1 0-8.44 0 M19.78 24a4.22 4.22 0 1 0 8.44 0a4.22 4.22 0 1 0-8.44 0 M30.682 24a4.22 4.22 0 1 0 8.44 0a4.22 4.22 0 1 0-8.44 0"/></svg>fn64</span>
+      <nav class="foot-links" aria-label="Footer">
+        <a href="index.html">Home</a>
+        <a href="https://github.com/fn64/fn64">GitHub</a>
+        <a href="https://github.com/fn64/fn64/blob/main/docs/DESIGN.md">Design doc</a>
+        <a href="https://github.com/fn64/fn64/blob/main/docs/ROADMAP.md">Roadmap</a>
+      </nav>
     </div>
-    <nav class="foot-links" aria-label="Footer">
-      <a href="index.html">Home</a>
-      <a href="https://github.com/fn64/fn64">GitHub</a>
-      <a href="https://github.com/fn64/fn64/blob/main/docs/DESIGN.md">Docs</a>
-      <a href="#licence">Licence</a>
-    </nav>
-  </div>
-  <div class="wrap foot-legal">
-    <p>© 2026 Magic Factory, LLC. Code licensed under <a href="https://github.com/fn64/fn64/blob/main/Cargo.toml">MIT OR Apache-2.0</a>.</p>
-    <p>Not affiliated with or endorsed by Nintendo. “Nintendo&nbsp;64” and game titles are trademarks of their respective owners, used only to name what the software runs.</p>
+    <div class="foot-legal">
+      <p>© 2026 Magic Factory, LLC. Code licensed under <a href="https://github.com/fn64/fn64/blob/main/Cargo.toml">MIT OR Apache-2.0</a>.</p>
+      <p>Not affiliated with or endorsed by Nintendo. “Nintendo&nbsp;64” and game titles are trademarks of their respective owners, used only to name what the software runs.</p>
+    </div>
   </div>
 </footer>
 
@@ -396,53 +230,33 @@
 (function () {
   var root = document.documentElement;
   var btn = document.getElementById('themeBtn');
-
-  function systemDark() {
-    return window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
-  }
-  function current() {
+  var mq = window.matchMedia ? window.matchMedia('(prefers-color-scheme: dark)') : null;
+  function effective() {
     var t = root.getAttribute('data-theme');
     if (t === 'dark' || t === 'light') return t;
-    return systemDark() ? 'dark' : 'light';
+    return mq && mq.matches ? 'dark' : 'light';
   }
-  function label(t) {
-    if (btn) btn.setAttribute('aria-label', t === 'dark' ? 'Switch to light theme' : 'Switch to dark theme');
-  }
-  function choose(t) {
+  function label() { btn.setAttribute('aria-label', effective() === 'dark' ? 'Use light theme' : 'Use dark theme'); }
+  label();
+  if (mq && mq.addEventListener) mq.addEventListener('change', label);
+  btn.addEventListener('click', function () {
+    var t = effective() === 'dark' ? 'light' : 'dark';
     root.setAttribute('data-theme', t);
     try { localStorage.setItem('fn64-theme', t); } catch (e) {}
-    label(t);
-  }
-  label(current());
+    label();
+  });
 
-  if (btn) {
-    btn.addEventListener('click', function () {
-      choose(current() === 'dark' ? 'light' : 'dark');
-    });
-  }
-
-  // menu
   var menuBtn = document.getElementById('menuBtn');
   var nav = document.getElementById('nav');
-  if (menuBtn && nav) {
-    menuBtn.addEventListener('click', function () {
-      var open = nav.classList.toggle('open');
-      menuBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
-    });
-    nav.querySelectorAll('a').forEach(function (a) {
-      a.addEventListener('click', function () {
-        nav.classList.remove('open');
-        menuBtn.setAttribute('aria-expanded', 'false');
-      });
-    });
-    document.addEventListener('keydown', function (e) {
-      if (e.key === 'Escape' && nav.classList.contains('open')) {
-        nav.classList.remove('open');
-        menuBtn.setAttribute('aria-expanded', 'false');
-        menuBtn.focus();
-      }
-    });
+  function setOpen(open) {
+    nav.classList.toggle('open', open);
+    menuBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
   }
+  menuBtn.addEventListener('click', function () { setOpen(!nav.classList.contains('open')); });
+  nav.addEventListener('click', function (e) { if (e.target.closest('a')) setOpen(false); });
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape' && nav.classList.contains('open')) { setOpen(false); menuBtn.focus(); }
+  });
 })();
 </script>
 </body>

@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Theme concepts</title>
+<style>
+body{margin:0;background:#2a2a2e;color:#eee;font:15px/1.5 system-ui,sans-serif}
+header{padding:16px 24px}
+header h1{font-size:18px;margin:0 0 4px}
+header p{margin:0;color:#aaa}
+.row{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;padding:0 24px 24px}
+.col h2{font-size:15px;margin:0 0 8px;display:flex;justify-content:space-between}
+.col h2 a{color:#8cc8ff;font-weight:400}
+.frame{height:calc(100vh - 150px);overflow:hidden;border-radius:8px;background:#fff}
+iframe{width:1440px;height:calc((100vh - 150px) / .3);border:0;transform:scale(.3);transform-origin:0 0}
+@media (max-width:1100px){.row{grid-template-columns:1fr}.frame{height:70vh}iframe{height:calc(70vh / .3)}}
+</style>
+</head>
+<body>
+<header>
+  <h1>fn64 theme concepts</h1>
+  <p>Each panel is the page at 1440px, scaled down. Open one full size to read it. Grey striped boxes are placeholders for real game captures.</p>
+</header>
+<div class="row">
+  <div class="col"><h2>1. Refined <a href="concept-1-refined.html">open full size</a></h2><div class="frame"><iframe src="concept-1-refined.html" title="Concept 1"></iframe></div></div>
+  <div class="col"><h2>2. Library <a href="concept-2-library.html">open full size</a></h2><div class="frame"><iframe src="concept-2-library.html" title="Concept 2"></iframe></div></div>
+  <div class="col"><h2>3. Notebook <a href="concept-3-notebook.html">open full size</a></h2><div class="frame"><iframe src="concept-3-notebook.html" title="Concept 3"></iframe></div></div>
+</div>
+</body>
+</html>

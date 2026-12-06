@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Concept 1: Refined</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#080b10; --bg-2:#0e131a; --ink:#e8edf2; --ink-2:#a9b4c0; --ink-3:#6b7785;
+  --line:#1c2530; --accent:#37d0f2; --ok:#3ddc84; --warn:#f0b23a;
+  --sans:"IBM Plex Sans",system-ui,sans-serif; --mono:"IBM Plex Mono",ui-monospace,monospace;
+}
+*{box-sizing:border-box;margin:0}
+body{background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:18px;line-height:1.6;-webkit-font-smoothing:antialiased}
+.wrap{max-width:1120px;margin:0 auto;padding:0 24px}
+a{color:inherit}
+header{border-bottom:1px solid var(--line)}
+.bar{display:flex;align-items:center;justify-content:space-between;height:64px}
+.brand{display:flex;gap:10px;align-items:center;font-family:var(--mono);font-weight:500;font-size:20px;text-decoration:none}
+.brand svg{color:var(--accent)}
+nav{display:flex;gap:28px;font-size:15px;color:var(--ink-2)}
+nav a{text-decoration:none}
+.hero{padding:88px 0 56px}
+.label{font-family:var(--mono);font-size:13px;letter-spacing:.04em;color:var(--accent)}
+h1{font-size:clamp(40px,6vw,68px);line-height:1.04;letter-spacing:-.025em;font-weight:700;max-width:14ch;margin:16px 0 24px}
+.lede{font-size:20px;color:var(--ink-2);max-width:40ch}
+.cta{display:flex;gap:12px;margin-top:32px;flex-wrap:wrap}
+.btn{display:inline-block;padding:13px 20px;border-radius:8px;font-weight:600;font-size:16px;text-decoration:none}
+.btn.primary{background:var(--accent);color:#04121a}
+.btn.ghost{border:1px solid var(--line);color:var(--ink)}
+.status{display:flex;gap:20px;flex-wrap:wrap;margin-top:28px;font-family:var(--mono);font-size:13px;color:var(--ink-3)}
+.status span::before{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;margin-right:8px;background:var(--ink-3);vertical-align:1px}
+.status .ok::before{background:var(--ok)} .status .warn::before{background:var(--warn)}
+.shot{margin-top:56px;aspect-ratio:16/9;border-radius:12px;border:1px solid var(--line);
+  background:repeating-linear-gradient(135deg,#0d1218 0 14px,#10161e 14px 28px);
+  display:grid;place-items:center;text-align:center;color:var(--ink-3);font-family:var(--mono);font-size:14px}
+.shot b{display:block;color:var(--ink-2);font-size:16px;margin-bottom:6px}
+.cap{font-family:var(--mono);font-size:13px;color:var(--ink-3);margin-top:12px}
+section.ways{padding:88px 0;border-top:1px solid var(--line)}
+h2{font-size:36px;letter-spacing:-.02em;line-height:1.15;margin:12px 0 40px}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:64px}
+.col h3{font-size:24px;margin-bottom:12px}
+.col p{color:var(--ink-2)}
+.col ul{margin:20px 0 0;padding:0;list-style:none;border-top:1px solid var(--line)}
+.col li{padding:12px 0;border-bottom:1px solid var(--line);color:var(--ink-2);font-size:16px}
+.col li code{font-family:var(--mono);font-size:14px;color:var(--ink)}
+.col .more{display:inline-block;margin-top:20px;color:var(--accent);text-decoration:none;font-weight:600}
+@media (max-width:760px){.cols{grid-template-columns:1fr;gap:48px} nav a:not(:last-child){display:none}}
+</style>
+</head>
+<body>
+<header><div class="wrap bar">
+  <a class="brand" href="#"><svg width="26" height="26" viewBox="0 0 48 48" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="M24 1a23 23 0 1 0 0 46a23 23 0 1 0 0-46Z M9.229 31.438A1.758 1.758 0 0 1 7.587 30.311A17.584 17.584 0 1 1 40.413 30.311A1.758 1.758 0 0 1 38.771 31.438Z M8.878 24a4.22 4.22 0 1 0 8.44 0a4.22 4.22 0 1 0-8.44 0 M19.78 24a4.22 4.22 0 1 0 8.44 0a4.22 4.22 0 1 0-8.44 0 M30.682 24a4.22 4.22 0 1 0 8.44 0a4.22 4.22 0 1 0-8.44 0"/></svg>fn64</a>
+  <nav><a href="#">Games</a><a href="#">How it works</a><a href="#">Evidence</a><a href="#">GitHub</a></nav>
+</div></header>
+
+<main>
+  <section class="hero"><div class="wrap">
+    <span class="label">Open source · MIT or Apache-2.0</span>
+    <h1>Play your N64 games as native apps.</h1>
+    <p class="lede">fn64 rebuilds a game from your own cartridge into a native app for your Mac, with Linux and Windows on the way. No emulator. Build it yourself, or have an AI coding agent do it for you.</p>
+    <div class="cta"><a class="btn primary" href="#">See what's playable</a><a class="btn ghost" href="#">Build a port</a></div>
+    <div class="status"><span class="ok">WM2000 playable</span><span class="warn">Ocarina of Time boots</span><span>Pre-alpha</span></div>
+    <div class="shot" role="img" aria-label="Placeholder for a gameplay capture"><div><b>Gameplay capture goes here</b>WM2000 running on fn64, captured by the perf work</div></div>
+    <p class="cap">Placeholder. The real image needs a live capture.</p>
+  </div></section>
+
+  <section class="ways"><div class="wrap">
+    <span class="label">Two ways in</span>
+    <h2>Play a game, or build a port.</h2>
+    <div class="cols">
+      <div class="col">
+        <h3>Play</h3>
+        <p>Bring a cartridge you own. fn64 checks the ROM, builds the game on your machine, and opens it in a window.</p>
+        <ul><li>Gamepad support and saved settings</li><li>Widescreen and higher resolution in testing</li><li>Nothing from the game is ever shipped</li></ul>
+        <a class="more" href="#">See the games →</a>
+      </div>
+      <div class="col">
+        <h3>Build a port</h3>
+        <p>Already on N64Recomp? Link its output against fn64's runtime instead of the GPL one. No decomp? fn64 maps the ROM's code for you, and never guesses.</p>
+        <ul><li>A clean-room Rust implementation of libultra</li><li><code>fn64-discover</code>: zero wrong boundaries on six games</li><li>Pure-Rust renderer, no C++ required</li></ul>
+        <a class="more" href="#">How it works →</a>
+      </div>
+    </div>
+  </div></section>
+</main>
+</body>
+</html>
