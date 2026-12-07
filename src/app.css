@@ -206,7 +206,7 @@ section + section { border-top: 1px solid var(--border); }
 /* ---------- two ways in ---------- */
 .ways { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
 .way { background: var(--surface); border: 1px solid var(--border); border-radius: 18px; padding: 28px; display: flex; flex-direction: column; }
-.way h3 { font-size: 26px; font-weight: 700; letter-spacing: -.015em; }
+.way h3 { font-size: 26px; font-weight: 700; letter-spacing: -.015em; line-height: 1.15; }
 .way .who { color: var(--text-2); margin: 6px 0 18px; }
 .way ol { margin: 0 0 20px; padding: 0; list-style: none; counter-reset: s; display: grid; gap: 12px; }
 .way ol li { counter-increment: s; display: grid; grid-template-columns: 28px 1fr; gap: 10px; font-size: 16px; }
@@ -217,6 +217,8 @@ section + section { border-top: 1px solid var(--border); }
 .choices { margin: 0 0 14px; display: grid; gap: 4px; }
 .choices dt { font-weight: 700; }
 .choices dd { margin: 0 0 10px; color: var(--text-2); }
+.why-list { margin: 14px 0 22px; padding-left: 20px; list-style: disc; display: grid; gap: 12px; font-size: 16px; color: var(--text-2); }
+.why-list li::marker { color: var(--accent); }
 .way .links { margin-top: auto; display: flex; flex-wrap: wrap; gap: 10px 20px; font-weight: 600; }
 .agent { margin-top: 20px; display: flex; gap: 16px; align-items: start; background: var(--surface-2); border-radius: 18px; padding: 20px 24px; }
 .agent p { color: var(--text-2); font-size: 16px; }
@@ -337,6 +339,8 @@ figure.fig figcaption b { color: var(--text); }
 dl.defs { margin: 20px 0 0; display: grid; grid-template-columns: minmax(180px, 240px) 1fr; border-top: 1px solid var(--border); }
 dl.defs dt, dl.defs dd { padding: 12px 0; border-bottom: 1px solid var(--border); margin: 0; }
 dl.defs dt { font-family: var(--mono); font-size: 14px; color: var(--text); padding-right: 16px; }
+dl.defs.plain dt { font-family: var(--sans); font-size: 16px; font-weight: 600; }
+code.nw { white-space: nowrap; }
 dl.defs dd { color: var(--text-2); font-size: 16px; }
 @media (max-width: 620px) { dl.defs { grid-template-columns: 1fr; } dl.defs dt { border-bottom: 0; padding-bottom: 0; } }
 

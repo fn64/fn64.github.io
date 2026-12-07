@@ -198,6 +198,37 @@
     </div>
   </section>
 
+  <section id="why">
+    <div class="wrap">
+      <div class="sec-hd">
+        <div>
+          <h2>Why Rust, why MIT</h2>
+          <p>Two choices that decide how safe a port is to run and what you can do with it.</p>
+        </div>
+      </div>
+      <div class="ways">
+        <article class="way">
+          <h3>Rust: bugs stop the game instead of hiding</h3>
+          <ul class="why-list">
+            <li>In C, a bad memory write can quietly damage the game and only show up hours later somewhere else. fn64's generated game code is plain Rust with no <code>unsafe</code>, so a bad address stops the game with the address in the message.</li>
+            <li>Rules such as "only one game thread runs at a time" are written into the types, so code that breaks them doesn't compile.</li>
+            <li>One build tool, <code>cargo</code>. WM2000 builds with no C++ and no CMake.</li>
+          </ul>
+          <div class="links"><a href="./how-it-works.html#rust">Why Rust, in detail</a></div>
+        </article>
+        <article class="way">
+          <h3>MIT: your port, your licence</h3>
+          <ul class="why-list">
+            <li>N64Recomp's runtime and app frontend are GPL-3.0. A port that ships with them has to be released under GPL-3.0 too, with its source.</li>
+            <li>fn64 is MIT or Apache-2.0. You can license your port however you like, keep its code private, use it in commercial work, or put it in another project. You only keep the copyright notice.</li>
+            <li>fn64's licence covers fn64 only. The game itself still belongs to its rights holder.</li>
+          </ul>
+          <div class="links"><a href="./how-it-works.html#licence">Licence details</a></div>
+        </article>
+      </div>
+    </div>
+  </section>
+
   <section id="proof">
     <div class="wrap">
       <div class="sec-hd">
