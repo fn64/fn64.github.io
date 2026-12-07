@@ -11,6 +11,7 @@ on:
       - "*.svg"
       - "*.png"
       - "img/**"
+      - "brand/**"
       - "src/**"
       - "scripts/**"
       - ".github/workflows/pages.yml"
@@ -61,6 +62,7 @@ jobs:
           mkdir -p _site
           cp *.html *.css *.svg *.png .nojekyll _site/
           cp -R img _site/
+          cp -R brand _site/
           ls -la _site
       - name: Upload site
         uses: actions/upload-pages-artifact@v4

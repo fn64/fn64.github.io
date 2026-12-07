@@ -34,6 +34,7 @@
   --display: "Bricolage Grotesque", system-ui, sans-serif;
   --sans: "Inter", system-ui, sans-serif;
   --mono: "IBM Plex Mono", ui-monospace, monospace;
+  --logo: "Inter", system-ui, sans-serif;
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
@@ -106,7 +107,7 @@ header.site {
   border-bottom: 1px solid var(--border);
 }
 .bar { display: flex; align-items: center; gap: 16px; height: 68px; }
-.brand { display: inline-flex; align-items: center; gap: 10px; color: var(--text); text-decoration: none; font-family: var(--display); font-weight: 800; font-size: 24px; letter-spacing: -.02em; margin-right: auto; }
+.brand { display: inline-flex; align-items: center; gap: 10px; color: var(--text); text-decoration: none; font-family: var(--logo); font-weight: 800; font-size: 24px; letter-spacing: -.04em; margin-right: auto; }
 .brand .mark { color: var(--accent); }
 .mark { fill: currentColor; flex: none; }
 .menu-btn, .theme-toggle {
@@ -263,7 +264,7 @@ section + section { border-top: 1px solid var(--border); }
 .closer .cta { justify-content: center; }
 footer.site { border-top: 1px solid var(--border); padding: 40px 0 48px; font-size: 14px; color: var(--text-3); }
 .foot-grid { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 16px 32px; }
-.foot-brand { display: inline-flex; align-items: center; gap: 10px; color: var(--text-2); }
+.foot-brand { display: inline-flex; align-items: center; gap: 10px; color: var(--text-2); font-family: var(--logo); font-weight: 800; letter-spacing: -.04em; font-size: 17px; }
 .foot-links { display: flex; flex-wrap: wrap; gap: 4px 20px; }
 .foot-links a { color: var(--text-2); }
 .foot-legal { margin-top: 24px; display: grid; gap: 6px; }
