@@ -139,20 +139,20 @@
         <li class="sb-row">
           <span class="sb-letter" aria-hidden="true">A</span>
           <div class="sb-what"><h3>Recompiles</h3><p>The code fn64 finds in the ROM is translated to Rust ahead of time with no unsupported destinations, and the result compiles and starts under the test harness.</p></div>
-          <p class="sb-count"><span class="sb-n">255</span> <span class="sb-of">of 350 · 73%</span></p>
-          <span class="sb-bar" aria-hidden="true"><i style="--w:72.9%"></i></span>
+          <p class="sb-count"><span class="sb-n">261</span> <span class="sb-of">of 350 · 75%</span></p>
+          <span class="sb-bar" aria-hidden="true"><i style="--w:74.6%"></i></span>
         </li>
         <li class="sb-row">
           <span class="sb-letter" aria-hidden="true">B</span>
-          <div class="sb-what"><h3>Boots</h3><p>In a short live run, the game gets far enough that the console's per-frame video interrupt fires.</p></div>
-          <p class="sb-count"><span class="sb-n">297</span> <span class="sb-of">of 350 · 85%</span></p>
-          <span class="sb-bar" aria-hidden="true"><i style="--w:84.9%"></i></span>
+          <div class="sb-what"><h3>Boots</h3><p>In a 60-field live run, the game gets far enough that the console's per-frame video interrupt fires. 340 of 350 exited cleanly.</p></div>
+          <p class="sb-count"><span class="sb-n">321</span> <span class="sb-of">of 350 · 92%</span></p>
+          <span class="sb-bar" aria-hidden="true"><i style="--w:91.7%"></i></span>
         </li>
         <li class="sb-row">
           <span class="sb-letter" aria-hidden="true">C</span>
-          <div class="sb-what"><h3>Renders</h3><p>In a live run, fn64's renderer draws graphics for the game. The count adds up across runs; 96 of 350 did it within a single 60-frame run. It doesn't check the picture against hardware.</p></div>
-          <p class="sb-count"><span class="sb-n">117</span> <span class="sb-of">of 350 · 33%</span></p>
-          <span class="sb-bar" aria-hidden="true"><i style="--w:33.4%"></i></span>
+          <div class="sb-what"><h3>Renders</h3><p>In a 60-field live run, the game submits graphics tasks and fn64's renderer runs them. Separately, 109 of 350 put up a picture that isn't one flat colour. Nothing is compared with hardware.</p></div>
+          <p class="sb-count"><span class="sb-n">143</span> <span class="sb-of">of 350 · 41%</span></p>
+          <span class="sb-bar" aria-hidden="true"><i style="--w:40.9%"></i></span>
         </li>
         <li class="sb-row">
           <span class="sb-letter" aria-hidden="true">D</span>
@@ -161,10 +161,10 @@
           <span class="sb-bar" aria-hidden="true"><i style="--w:0.0%"></i></span>
         </li>
       </ol>
-      <p class="sb-asof">As of 2026-12-14, fn64 <code>bedf2577</code>.</p>
+      <p class="sb-asof">As of 2026-12-14. Recompiles at fn64 <a href="https://github.com/fn64/fn64/commit/1372a2de"><code>1372a2de</code></a>; Boots and Renders at fn64 <a href="https://github.com/fn64/fn64/commit/a1116f79"><code>a1116f79</code></a>.</p>
       <!-- scoreboard:end -->
 
-      <p class="note">These are automated runs, not someone watching each game. Each check is counted on its own, so a ROM can boot without having passed Recompiles. The Boots run is short (60 frames, 12 seconds), and both live counts can trail the newest commit. The Playable step on the shelf above is assigned game by game and is separate from check D. The ROMs stay on our machines, and no per-game results are published.</p>
+      <p class="note">These are automated runs, not someone watching each game. Each check is counted on its own, so a ROM can boot without having passed Recompiles. Boots and Renders come from one 60-field sweep of all 350 ROMs at a single commit. Recompiles is a different pipeline, measured at its own commit, and either can trail the newest commit. The Playable step on the shelf above is assigned game by game and is separate from check D. The ROMs stay on our machines, and no per-game results are published.</p>
     </div>
   </section>
 
@@ -194,7 +194,7 @@
         <article class="way">
           <h3>Games that unpack their own code</h3>
           <p class="who">Some ROMs carry a compressed or custom bootloader, so the game's code isn't sitting in the ROM image where discovery looks.</p>
-          <p class="detail">fn64 now runs that boot stage on its own, twice, and only trusts the result if both runs match. On 98 ROMs it couldn't map before, 37 now capture and 14 of those pass the full recompile gate. Those 14 are part of the 255 above. The other 61 don't capture yet.</p>
+          <p class="detail">fn64 now runs that boot stage on its own, twice, and only trusts the result if both runs match. On 98 ROMs it couldn't map before, 37 captured and 14 of those passed the full recompile gate (as of #262). Those passes count toward Recompiles above. The other 61 didn't capture at the time.</p>
           <div class="links"><a href="https://github.com/fn64/fn64/pull/234" aria-label="Pull request #234 on GitHub">#234</a><a href="https://github.com/fn64/fn64/pull/242" aria-label="Pull request #242 on GitHub">#242</a><a href="https://github.com/fn64/fn64/pull/259" aria-label="Pull request #259 on GitHub">#259</a><a href="https://github.com/fn64/fn64/pull/262" aria-label="Pull request #262 on GitHub">#262</a></div>
         </article>
         <article class="way">
