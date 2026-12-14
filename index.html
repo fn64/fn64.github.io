@@ -173,7 +173,7 @@
       <div class="sec-hd">
         <div>
           <h2>Recent work</h2>
-          <p>What landed in fn64 between December 6 and 14, with the pull request behind each item.</p>
+          <p>What landed in fn64 between December 6 and 14, with the pull request or commit behind each item.</p>
         </div>
         <a class="more" href="https://github.com/fn64/fn64/commits/main">Commit log</a>
       </div>
@@ -202,6 +202,12 @@
           <p class="who">Games save to FlashRAM, SRAM, EEPROM or a Controller Pak, and each behaves differently.</p>
           <p class="detail">fn64 now finds a game's FlashRAM from the ROM with no per-game setting, and models the FlashRAM and SRAM chips at the hardware addresses games probe during boot. Three ROMs that crashed on that probe now run their first 60 video fields. Finding EEPROM and Controller Pak use automatically is next.</p>
           <div class="links"><a href="https://github.com/fn64/fn64/pull/241" aria-label="Pull request #241 on GitHub">#241</a><a href="https://github.com/fn64/fn64/pull/261" aria-label="Pull request #261 on GitHub">#261</a></div>
+        </article>
+        <article class="way wide">
+          <h3>Switchable display rate</h3>
+          <p class="who">The window can now present at the game's native rate or at 30, 60 or 120 Hz, and you can change it mid-game.</p>
+          <p class="detail">The display rate is kept separate from the game's own video timing, so game logic, physics and audio keep running at normal speed in every mode. Switch from the Video settings tab or with F5, or start with <code>--frame-rate 30hz</code>. A compatibility readout in settings and the F3 HUD says why a title is held to its native motion. This changes how often a frame is shown. It doesn't draw in-between frames for 3D games yet; that is planned as the next slice.</p>
+          <div class="links"><a href="https://github.com/fn64/fn64/commit/519e816c" aria-label="Commit 519e816c on GitHub">519e816c</a></div>
         </article>
       </div>
 
