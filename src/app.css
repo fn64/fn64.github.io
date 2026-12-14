@@ -211,6 +211,7 @@ section + section { border-top: 1px solid var(--border); }
 .way ol { margin: 0 0 20px; padding: 0; list-style: none; counter-reset: s; display: grid; gap: 12px; }
 .way ol li { counter-increment: s; display: grid; grid-template-columns: 28px 1fr; gap: 10px; font-size: 16px; }
 .way ol li::before { content: counter(s); display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; background: var(--surface-2); font-weight: 700; font-size: 13px; color: var(--text); }
+.way .detail { color: var(--text-2); font-size: 16px; margin-bottom: 20px; }
 .way .fine { font-size: 14px; color: var(--text-3); margin-bottom: 20px; }
 .way .need { font-size: 15px; color: var(--text-2); background: var(--warn-bg); border-radius: 12px; padding: 12px 14px; margin-bottom: 18px; }
 .way .need b { color: var(--text); }
@@ -247,6 +248,23 @@ section + section { border-top: 1px solid var(--border); }
   .swap-table tbody th, .swap-table tbody td { border-bottom: 0; padding: 2px 0; }
   .swap-table tbody th { width: auto; padding-bottom: 6px; }
   .swap-table tbody td::before { content: attr(data-k) ": "; font-size: 13px; color: var(--text-3); }
+}
+
+/* ---------- corpus scoreboard (markup written by scripts/build-scoreboard.py) ---------- */
+.scoreboard { margin: 0; padding: 0; list-style: none; display: grid; gap: 12px; }
+.sb-row { display: grid; grid-template-columns: 44px minmax(0, 1fr) auto; grid-template-areas: "l w c" ". b b"; gap: 14px 20px; align-items: start; background: var(--surface); border: 1px solid var(--border); border-radius: 18px; padding: 20px 24px; }
+.sb-letter { grid-area: l; display: grid; place-items: center; width: 44px; height: 44px; border-radius: 12px; background: var(--surface-2); font-family: var(--display); font-weight: 800; font-size: 20px; }
+.sb-what { grid-area: w; }
+.sb-what h3 { font-size: 22px; font-weight: 700; letter-spacing: -.01em; line-height: 1.15; }
+.sb-what p { margin-top: 4px; font-size: 16px; color: var(--text-2); max-width: 62ch; }
+.sb-count { grid-area: c; display: flex; flex-direction: column; align-items: flex-end; text-align: right; }
+.sb-n { font-family: var(--display); font-weight: 800; font-size: 40px; line-height: 1; letter-spacing: -.03em; font-variant-numeric: tabular-nums; }
+.sb-of { margin-top: 6px; font-size: 14px; color: var(--text-3); }
+.sb-bar { grid-area: b; display: block; height: 8px; border-radius: 99px; background: var(--surface-2); overflow: hidden; }
+.sb-bar i { display: block; height: 100%; width: var(--w); background: var(--accent); border-radius: 99px; }
+.sb-asof { margin-top: 14px; font-size: 14px; color: var(--text-3); }
+@media (max-width: 620px) {
+  .sb-row { grid-template-columns: 44px minmax(0, 1fr); grid-template-areas: "l c" "w w" "b b"; padding: 18px; gap: 12px 16px; }
 }
 
 /* ---------- evidence tiles ---------- */

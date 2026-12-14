@@ -39,6 +39,7 @@
     </button>
     <nav class="main" id="nav" aria-label="Main">
       <a href="index.html#games">Games</a>
+      <a href="index.html#corpus">Progress</a>
       <a href="index.html#start">Get started</a>
       <a href="./how-it-works.html" aria-current="page">How it works</a>
       <a href="#evidence">Evidence</a>
@@ -76,7 +77,7 @@
       <h2><span class="n">1</span>The short version</h2>
       <p>Recompiling a game means translating its MIPS code, once and before you play, into code your computer runs directly. On the console, that code also leaned on Nintendo's system library, libultra, for threads, timers and saving, and on two chips for graphics (the RDP) and sound (the RSP). fn64 replaces all of it, so the only thing under the game is your operating system.</p>
       <figure class="fig">
-        <div class="layers" role="img" aria-label="Three layers. Top: the game, native code built once from your ROM. Middle: fn64, with three parts: runtime, a clean-room Rust libultra; render, doing the RDP's job; audio, doing the RSP's job. Bottom: your operating system, macOS today. The game calls fn64 through ordinary function calls.">
+        <div class="layers" role="img" aria-label="Three layers. Top: the game, native code built once from your ROM. Middle: fn64, with three parts: runtime, a clean-room Rust libultra; render, doing the RDP's job; audio, doing the RSP's job. Bottom: your operating system, macOS today, with Linux and Windows in progress. The game calls fn64 through ordinary function calls.">
           <div class="layer"><b>The game</b><span>native code, built once from your ROM</span></div>
           <div class="layer-call">↓ osCreateMesgQueue_recomp(rdram, ctx) and other plain function calls</div>
           <div class="layer fn64"><b>fn64</b>
@@ -86,7 +87,7 @@
               <div><b>Audio</b><span>does the RSP's job</span></div>
             </div>
           </div>
-          <div class="layer"><b>Your operating system</b><span>macOS today; Linux and Windows next</span></div>
+          <div class="layer"><b>Your operating system</b><span>macOS today; Linux and Windows in progress</span></div>
         </div>
         <figcaption><b>Figure 1.</b> Where fn64 sits. The game never talks to hardware; its calls to console services land in fn64.</figcaption>
       </figure>
@@ -127,13 +128,13 @@
   <section id="pipeline">
     <div class="wrap narrow">
       <h2><span class="n">3</span>The pipeline and its crates</h2>
-      <p>Five stages, nineteen crates. Each stage saves its output to disk, so you can inspect it or re-run one stage without redoing the rest. The crates are separate, so you can use one without the others. None are on crates.io yet; build them from the repository.</p>
+      <p>Five stages, twenty-seven crates. Each stage saves its output to disk, so you can inspect it or re-run one stage without redoing the rest. The crates are separate, so you can use one without the others. None are on crates.io yet; build them from the repository.</p>
       <ol class="pipeline">
-        <li class="stage"><div><h3>Discover</h3><p>Reads the ROM and records where functions and sections are, plus a list of what it couldn't prove. It writes metadata only, never game content.</p><ul class="crates"><li>fn64-discover <span>finds functions from the ROM</span></li></ul></div></li>
+        <li class="stage"><div><h3>Discover</h3><p>Reads the ROM and records where functions and sections are, plus a list of what it couldn't prove. It writes metadata only, never game content.</p><ul class="crates"><li>fn64-discover-core <span>the discovery library</span></li><li>fn64-discover <span>its command line, finds functions from the ROM</span></li></ul></div></li>
         <li class="stage"><div><h3>Recompile</h3><p>Turns each MIPS function into Rust and compiles it to native code.</p><ul class="crates"><li>fn64-cpu-runtime-codegen <span>whole-ROM Rust emitter</span></li><li>fn64-recomp <span>N64Recomp adapter, kept for comparison</span></li></ul></div></li>
-        <li class="stage"><div><h3>Run</h3><p>Links the recompiled code against the runtime and runs it.</p><ul class="crates"><li>fn64-runtime <span>libultra, memory, DMA and the I/O chips</span></li><li>fn64-abi <span>the C interface recompiled code calls</span></li><li>fn64-cpu-runtime <span>runs recompiled Rust</span></li><li>fn64-audio <span>RSP audio</span></li><li>fn64-boot-harness <span>brings a game up</span></li></ul></div></li>
-        <li class="stage"><div><h3>Present</h3><p>Draws each frame and plays the sound, in a window with controls.</p><ul class="crates"><li>fn64-render <span>decides what to draw</span></li><li>fn64-render-ir <span>shared render types</span></li><li>fn64-render-wgpu <span>the Rust renderer</span></li><li>fn64-render-reference <span>software renderer</span></li><li>fn64-render-rt64 <span>RT64, for comparison</span></li><li>fn64-render-conformance <span>recorded frames for comparing renderers</span></li><li>fn64-shell <span>window, input, audio out</span></li></ul></div></li>
-        <li class="stage"><div><h3>Check</h3><p>Tests the interface, the generated code and what each renderer draws.</p><ul class="crates"><li>fn64-certification <span>checks what each renderer draws</span></li><li>fn64-diff <span>compares register state between runs</span></li><li>fn64-rt64-characterization <span>RT64 comparison evidence, never shipped</span></li><li>fn64-timing-trace <span>records device timing</span></li></ul></div></li>
+        <li class="stage"><div><h3>Run</h3><p>Links the recompiled code against the runtime and runs it.</p><ul class="crates"><li>fn64-runtime <span>libultra, memory, DMA and the I/O chips</span></li><li>fn64-abi <span>the C interface recompiled code calls</span></li><li>fn64-cpu-runtime <span>runs recompiled Rust</span></li><li>fn64-audio <span>RSP audio</span></li><li>fn64-boot-harness <span>brings a game up</span></li><li>fn64-rom-intake <span>reads and normalizes your ROM</span></li><li>fn64-title <span>per-game manifest and ROM identity</span></li></ul></div></li>
+        <li class="stage"><div><h3>Present</h3><p>Draws each frame and plays the sound, in a window with controls.</p><ul class="crates"><li>fn64-render <span>decides what to draw</span></li><li>fn64-render-ir <span>shared render types</span></li><li>fn64-render-wgpu <span>the Rust renderer</span></li><li>fn64-render-reference <span>software renderer</span></li><li>fn64-render-rt64 <span>RT64, for comparison</span></li><li>fn64-render-conformance <span>recorded frames for comparing renderers</span></li><li>fn64-shell <span>window, input, audio out</span></li><li>fn64-app <span>game library and app flow</span></li><li>fn64-ui <span>settings overlay and HUD</span></li><li>fn64-relay-local <span>self-hosted netplay relay</span></li></ul></div></li>
+        <li class="stage"><div><h3>Check</h3><p>Tests the interface, the generated code and what each renderer draws.</p><ul class="crates"><li>fn64-certification <span>checks what each renderer draws</span></li><li>fn64-diff <span>compares register state between runs</span></li><li>fn64-rt64-characterization <span>RT64 comparison evidence, never shipped</span></li><li>fn64-timing-trace <span>records device timing</span></li><li>fn64-release-harness <span>release-gate build machinery</span></li><li>fn64-inspect <span>headless inspector for display lists, memory and calls</span></li></ul></div></li>
       </ol>
     </div>
   </section>
@@ -176,6 +177,16 @@
       <p>Decompilation projects prove their work by rebuilding the original ROM exactly. A recompiled game can't do that directly, because it becomes native code. fn64 rebuilds its map of the game's code instead: each proven region is turned back into assembly, assembled, and written into a ROM image whose checksum must match the original.</p>
       <p>That passed for seven games: Majora's Mask, Ocarina of Time, Clay Fighter 63⅓ (no decomp exists), Buck Bumble, Penny Racers, Automobili Lamborghini and Ridge Racer 64. Code fn64 couldn't prove, along with the game's data, is carried over unchanged. See <a href="https://github.com/fn64/fn64/blob/main/docs/DISCOVER-PLAN.md">DISCOVER-PLAN.md</a>.</p>
 
+      <h3 id="corpus">The corpus scoreboard</h3>
+      <p>The home page counts a library of 350 USA ROMs through four separate checks, so one ROM can pass some and not others. They are automated runs. Nobody watches the games.</p>
+      <dl class="defs">
+        <dt>Recompiles</dt><dd><code>fn64-discover gate-rom-recompile</code> reports zero unsupported destinations, the generated Rust compiles, and the harness runs. Some ROMs get there through boot capture, which runs the game's own bootloader first.</dd>
+        <dt>Boots</dt><dd>A short live run (60 frames, 12 seconds) in which the video interrupt count rises above zero.</dd>
+        <dt>Renders</dt><dd>A live run in which the renderer draws graphics. The count is cumulative across runs; 96 of the 350 drew graphics within a single 60-frame run. It doesn't compare the picture with hardware.</dd>
+        <dt>Playable</dt><dd>No count yet. The definition is still being written.</dd>
+      </dl>
+      <p>The ROMs and per-game results stay private. The page publishes only the totals, with the date and the fn64 commit they were attributed to. <code>scripts/build-scoreboard.py</code> in the site repository writes those totals into the page from the private summary, so they aren't typed by hand.</p>
+
       <h3 id="checks">Checks you can run</h3>
       <dl class="defs">
         <dt>c_smoke</dt><dd>Builds a real C program against fn64's library and calls it, so the interface N64Recomp's code expects is tested by running it.</dd>
@@ -186,7 +197,7 @@
       </dl>
 
       <h3 id="next">Coming next</h3>
-      <p>Matched screenshot comparisons: the same frame from the same controller input, captured from an emulator, from the N64Recomp stack and from fn64 at stated settings, with pixel differences measured. Speed numbers will be published with how they were measured.</p>
+      <p>Matched screenshot comparisons: the same frame from the same controller input, captured from an emulator, from the N64Recomp stack and from fn64 at stated settings, with pixel differences measured. The first speed number, a 3.8× faster draw-to-output step on one Mac, is on the <a href="index.html#recent">home page</a> with its setup. Numbers across machines will follow, each with how it was measured.</p>
     </div>
   </section>
 
