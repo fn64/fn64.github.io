@@ -182,7 +182,7 @@
       <dl class="defs">
         <dt>Recompiles</dt><dd><code>fn64-discover gate-rom-recompile</code> reports zero unsupported destinations, the generated Rust compiles, and the harness runs. Some ROMs get there through boot capture, which runs the game's own bootloader first. This is a different pipeline from the live sweep, so the page gives it its own commit.</dd>
         <dt>Boots</dt><dd>A live run of 60 video fields in which the video interrupt count rises above zero. The same sweep records how many ROMs exited cleanly.</dd>
-        <dt>Renders</dt><dd>The same 60-field run records at least one graphics task. A separate count shows how many ROMs put up a picture that isn't one flat colour. Neither compares the picture with hardware.</dd>
+        <dt>Renders</dt><dd>Within the same 60 video fields, the game puts up a picture that isn't a single flat colour. A separate count shows how many ROMs submit graphics tasks that the renderer runs, which includes some that stay blank. Neither compares the picture with hardware.</dd>
         <dt>Playable</dt><dd>No count yet. The definition is still being written.</dd>
       </dl>
       <p>The ROMs and per-game results stay private. The page publishes only the totals, with the date and the fn64 commit they were attributed to. <code>scripts/build-scoreboard.py</code> in the site repository writes those totals into the page from the private summary, so they aren't typed by hand.</p>

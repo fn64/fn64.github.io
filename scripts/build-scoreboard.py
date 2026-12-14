@@ -7,9 +7,12 @@
 Two private inputs are read and never copied:
 
   SUMMARY.json  corpus-audit summary. Supplies Recompiles (stage_a_passed),
-                the library size (stage_a_total) and Playable (stage_d_playable).
+                the library size (stage_a_total) and Playable (stage_d_playable,
+                counted only when stage_d_measured covers the whole library).
   SWEEP.jsonl   one row per ROM from a single live sweep at one fn64 commit.
-                Supplies Boots, Renders and two side counts. Rows are tallied
+                Supplies Boots (vi_irqs > 0), Renders (blank is False, a picture
+                that isn't one flat colour) and two side counts (clean exits,
+                graphics tasks submitted). Rows are tallied
                 in memory; nothing per-ROM is printed or written.
 
 Only aggregate counts and the as-of line reach the page. The fragment replaces
@@ -63,9 +66,9 @@ STAGES = (
     ),
     Stage(
         "C", "Renders",
-        "In a 60-field live run, the game submits graphics tasks and fn64's "
-        "renderer runs them. Separately, {nonuniform} of {total} put up a picture "
-        "that isn't one flat colour. Nothing is compared with hardware.",
+        "In a 60-field live run, the game puts up a picture that isn't one flat "
+        "colour. Separately, {graphics_tasks} of {total} submit graphics tasks "
+        "that fn64's renderer runs. Nothing is compared with hardware.",
     ),
     Stage(
         "D", "Playable",
@@ -84,7 +87,7 @@ class Scoreboard:
     renders: int
     playable: int
     clean_exits: int
-    nonuniform: int
+    graphics_tasks: int
 
     def count(self, stage: Stage) -> int:
         return {"A": self.recompiles, "B": self.boots, "C": self.renders, "D": self.playable}[stage.letter]
@@ -113,15 +116,25 @@ def load_scoreboard(summary: Path, sweep: Path) -> Scoreboard:
         total=total,
         recompiles=_count(raw, "stage_a_passed"),
         boots=sum(_positive(row, "vi_irqs") for row in rows),
-        renders=sum(_positive(row, "gfx_tasks") for row in rows),
-        playable=_count(raw, "stage_d_playable"),
+        renders=sum(row.get("blank") is False for row in rows),
+        playable=_playable(raw, total),
         clean_exits=sum(row.get("rc") == 0 for row in rows),
-        nonuniform=sum(row.get("blank") is False for row in rows),
+        graphics_tasks=sum(_positive(row, "gfx_tasks") for row in rows),
     )
     for stage in STAGES:
         if board.count(stage) > total:
             raise ValueError(f"{stage.name} ({board.count(stage)}) exceeds the library size ({total})")
     return board
+
+
+def _playable(raw: dict, total: int) -> int:
+    """Playable counts only when it was measured across the whole library.
+
+    A summary that carries stage_d_measured below the library size holds a
+    sample result, which the page must not present as a corpus count.
+    """
+    measured = _count(raw, "stage_d_measured") if "stage_d_measured" in raw else total
+    return _count(raw, "stage_d_playable") if measured >= total else 0
 
 
 def _positive(row: dict, field: str) -> bool:
@@ -139,7 +152,7 @@ def render(board: Scoreboard, as_of: date, recompile_sha: str, sweep_sha: str) -
         n = board.count(stage)
         share = n / board.total * 100
         detail = escape(stage.note) if stage.note else f"{round(share)}%"
-        line = stage.line.format(total=board.total, clean=board.clean_exits, nonuniform=board.nonuniform)
+        line = stage.line.format(total=board.total, clean=board.clean_exits, graphics_tasks=board.graphics_tasks)
         rows.append(
             f'''        <li class="sb-row">
           <span class="sb-letter" aria-hidden="true">{stage.letter}</span>
