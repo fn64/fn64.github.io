@@ -181,8 +181,8 @@
       <div class="ways">
         <article class="way">
           <h3>Frames stay on the GPU</h3>
-          <p class="who">In live play, a frame's graphics no longer get copied back to the CPU between the draw commands and the video output stage.</p>
-          <p class="detail">On one Mac (Metal, 180 frames of a 320×239 scene) the median time for that step went from 2.41 ms to 0.63 ms, 3.8× faster, and GPU sync waits went from 760 to 0. The output matched the old path bit for bit. One benchmark on one machine; the exact-check paths still read frames back.</p>
+          <p class="who">In live play, a finished frame goes from the draw commands to the screen without a copy back to the CPU.</p>
+          <p class="detail">The output matches the read-back path bit for bit. The exact-check paths used for testing still read frames back.</p>
           <div class="links"><a href="https://github.com/fn64/fn64/pull/257" aria-label="Pull request #257 on GitHub">#257</a></div>
         </article>
         <article class="way">
@@ -194,18 +194,18 @@
         <article class="way">
           <h3>Games that unpack their own code</h3>
           <p class="who">Some ROMs carry a compressed or custom bootloader, so the game's code isn't sitting in the ROM image where discovery looks.</p>
-          <p class="detail">fn64 now runs that boot stage on its own, twice, and only trusts the result if both runs match. On 98 ROMs it couldn't map before, 37 captured and 14 of those passed the full recompile gate (as of #262). Those passes count toward Recompiles above. The other 61 didn't capture at the time.</p>
+          <p class="detail">fn64 runs that boot stage on its own, twice, and only trusts the result if both runs match. On 98 ROMs it couldn't map before, 37 captured and 14 of those passed the full recompile gate (as of #262). Those passes count toward Recompiles above. The other 61 didn't capture at the time.</p>
           <div class="links"><a href="https://github.com/fn64/fn64/pull/234" aria-label="Pull request #234 on GitHub">#234</a><a href="https://github.com/fn64/fn64/pull/242" aria-label="Pull request #242 on GitHub">#242</a><a href="https://github.com/fn64/fn64/pull/259" aria-label="Pull request #259 on GitHub">#259</a><a href="https://github.com/fn64/fn64/pull/262" aria-label="Pull request #262 on GitHub">#262</a></div>
         </article>
         <article class="way">
           <h3>Save memory</h3>
           <p class="who">Games save to FlashRAM, SRAM, EEPROM or a Controller Pak, and each behaves differently.</p>
-          <p class="detail">fn64 now finds a game's FlashRAM from the ROM with no per-game setting, and models the FlashRAM and SRAM chips at the hardware addresses games probe during boot. Three ROMs that crashed on that probe now run their first 60 video fields. Finding EEPROM and Controller Pak use automatically is next.</p>
+          <p class="detail">fn64 finds a game's FlashRAM from the ROM with no per-game setting, and models the FlashRAM and SRAM chips at the hardware addresses games probe during boot. With it, three more ROMs run their first 60 video fields. Finding EEPROM and Controller Pak use automatically is next.</p>
           <div class="links"><a href="https://github.com/fn64/fn64/pull/241" aria-label="Pull request #241 on GitHub">#241</a><a href="https://github.com/fn64/fn64/pull/261" aria-label="Pull request #261 on GitHub">#261</a></div>
         </article>
         <article class="way wide">
           <h3>Switchable display rate</h3>
-          <p class="who">The window can now present at the game's native rate or at 30, 60 or 120 Hz, and you can change it mid-game.</p>
+          <p class="who">The window can present at the game's native rate or at 30, 60 or 120 Hz, and you can change it mid-game.</p>
           <p class="detail">The display rate is kept separate from the game's own video timing, so game logic, physics and audio keep running at normal speed in every mode. Switch from the Video settings tab or with F5, or start with <code>--frame-rate 30hz</code>. A compatibility readout in settings and the F3 HUD says why a title is held to its native motion. This changes how often a frame is shown. It doesn't draw in-between frames for 3D games yet; that is planned as the next slice.</p>
           <div class="links"><a href="https://github.com/fn64/fn64/commit/519e816c" aria-label="Commit 519e816c on GitHub">519e816c</a></div>
         </article>
